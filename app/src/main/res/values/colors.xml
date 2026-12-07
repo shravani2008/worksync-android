@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Executive Indigo & High-Contrast Slate Palette -->
+    <color name="brand_navy">#1E3A8A</color>
+    <color name="brand_navy_dark">#172554</color>
+    <color name="brand_navy_container">#DBEAFE</color>
+    <color name="brand_teal">#0F766E</color>
+    <color name="brand_teal_container">#CCFBF1</color>
+
+    <color name="surface_bg">#F1F5F9</color>
+    <color name="surface_card">#FFFFFF</color>
+    <color name="surface_subtle">#E2E8F0</color>
+    <color name="outline_subtle">#CBD5E1</color>
+    <color name="outline_strong">#64748B</color>
+
+    <!-- High-Contrast Text Colors (Never faint) -->
+    <color name="text_primary">#0F172A</color>
+    <color name="text_secondary">#334155</color>
+    <color name="text_muted">#475569</color>
+
+    <!-- Semantic Status Colors -->
+    <color name="status_amber_dark">#B45309</color>
+    <color name="status_green_dark">#15803D</color>
+    <color name="status_red_dark">#B91C1C</color>
+
+    <!-- Backward compatible aliases -->
+    <color name="purple_200">#FF93C5FD</color>
+    <color name="purple_500">#FF1E3A8A</color>
+    <color name="purple_700">#FF172554</color>
+    <color name="teal_200">#FF5EEAD4</color>
+    <color name="teal_700">#FF0F766E</color>
+    <color name="black">#FF0F172A</color>
+    <color name="white">#FFFFFFFF</color>
+</resources>

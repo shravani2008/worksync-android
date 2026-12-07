@@ -1,0 +1,208 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAuthorizedAdminEmail() {
+      return isAuthenticated() &&
+        request.auth.token.get('email', null) != null &&
+        request.auth.token.email.lower() in ['coo@samiti.org', '08shravanipatil@gmail.com'];
+    }
+
+    function userExists() {
+      return exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function isAdmin() {
+      return isAuthorizedAdminEmail() ||
+        (isAuthenticated() &&
+         request.auth.token.get('role', '') in ['ADMIN', 'SUPER_ADMIN']);
+    }
+
+    function internHourlyRate(internId) {
+      return exists(/databases/$(database)/documents/interns/$(internId))
+        ? (get(/databases/$(database)/documents/interns/$(internId)).data.get('hourlyRate', 70.0) != null
+            ? get(/databases/$(database)/documents/interns/$(internId)).data.get('hourlyRate', 70.0)
+            : 70.0)
+        : 70.0;
+    }
+
+    function isAllowedWorkRate(rate, internId) {
+      return (rate in [50, 50.0, 70, 70.0, 80, 80.0, 90, 90.0, 100, 100.0]) ||
+        (rate > 0 && rate <= internHourlyRate(internId));
+    }
+
+    function myInternId() {
+      return userExists()
+        ? get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('internId', '')
+        : '';
+    }
+
+    function isMyIntern(internId) {
+      let mine = myInternId();
+      let isUserActive = userExists() &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('isActive', true) == true;
+      return isAuthenticated() &&
+        isUserActive &&
+        internId != null &&
+        internId != '' &&
+        mine != null &&
+        mine != '' &&
+        mine == internId &&
+        exists(/databases/$(database)/documents/interns/$(mine));
+    }
+
+    function emailMatchesIntern(internData) {
+      let authEmail = request.auth.token.get('email', null);
+      let lower = authEmail is string ? authEmail.lower() : '';
+      let primary = internData.get('email', '');
+      let secondary = internData.get('secondaryEmail', '');
+      return authEmail is string && (
+        (primary != '' && (primary == lower || primary == authEmail)) ||
+        (secondary != '' && (secondary == lower || secondary == authEmail))
+      );
+    }
+
+    function isOwner(uid) {
+      return isAuthenticated() && request.auth.uid == uid;
+    }
+
+    // 1. User profiles: Strict self-read or Admin; bind self-created INTERN doc to email-verified/matched enrollment
+    match /users/{uid} {
+      allow read: if isAdmin() || isOwner(uid);
+      allow create: if isAdmin() ||
+        (isOwner(uid) &&
+         request.resource.data.get('role', '') == 'INTERN' &&
+         request.resource.data.get('isActive', false) == true &&
+         request.resource.data.get('internId', '') is string &&
+         request.resource.data.get('internId', '') != '' &&
+         request.auth.token.get('email', null) != null &&
+         exists(/databases/$(database)/documents/interns/$(request.resource.data.internId)) &&
+         emailMatchesIntern(get(/databases/$(database)/documents/interns/$(request.resource.data.internId)).data));
+      allow update: if isAdmin() || (isOwner(uid) &&
+        request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['displayName', 'phoneNumber', 'photoUrl', 'fcmToken', 'updatedAt', 'lastLoginAt']));
+      allow delete: if false;
+    }
+
+    // 2. Intern profiles: Least-privilege reads & anti-hijack email-matched UID linking (primary or secondaryEmail)
+    match /interns/{internId} {
+      allow read: if isAdmin() ||
+        isMyIntern(internId) ||
+        (isAuthenticated() && emailMatchesIntern(resource.data));
+
+      allow create, delete: if isAdmin();
+
+      allow update: if isAdmin() ||
+        (isAuthenticated() &&
+         emailMatchesIntern(resource.data) &&
+         (resource.data.get('uid', null) == null || resource.data.get('uid', '') == '' || resource.data.get('uid', '') == request.auth.uid) &&
+         request.resource.data.get('uid', '') == request.auth.uid &&
+         request.resource.data.get('authUid', '') == request.auth.uid &&
+         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uid', 'authUid', 'updatedAt']));
+    }
+
+    // 3. Departments
+    match /departments/{departmentId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    // 4. QR Sessions (Dynamic attendance tokens)
+    match /qr_sessions/{sessionId} {
+      allow read: if isAuthenticated();
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (isAuthenticated() &&
+        myInternId() != null &&
+        myInternId() != '' &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['scannedUserIds']) &&
+        request.resource.data.get('scannedUserIds', null) is list &&
+        request.resource.data.scannedUserIds.hasAll(
+          resource.data.get('scannedUserIds', []) is list ? resource.data.get('scannedUserIds', []) : []
+        ) &&
+        request.resource.data.scannedUserIds.size() <=
+          (resource.data.get('scannedUserIds', []) is list ? resource.data.get('scannedUserIds', []).size() : 0) + 1 &&
+        myInternId() in request.resource.data.scannedUserIds);
+    }
+
+    // 5. Attendance records: Students only read/write their own punches; hourlyRate tampering blocked
+    match /attendance/{attendanceId} {
+      allow read: if isAdmin() ||
+        (isAuthenticated() &&
+         (resource != null
+           ? isMyIntern(resource.data.get('internId', ''))
+           : (myInternId() != null && myInternId() != '' && attendanceId.matches('^' + myInternId() + '_.*'))));
+
+      allow create: if isAdmin() ||
+        (isMyIntern(request.resource.data.get('internId', '')) &&
+         request.resource.data.get('status', '') == 'CHECKED_IN' &&
+         request.resource.data.get('totalMinutes', -1) == 0 &&
+         request.resource.data.get('isCorrected', false) != true &&
+         isAllowedWorkRate(
+           request.resource.data.get('applicableHourlyRate', 70.0),
+           request.resource.data.get('internId', '')
+         ));
+
+      allow update: if isAdmin() ||
+        (isMyIntern(resource.data.get('internId', '')) &&
+         resource.data.get('status', '') == 'CHECKED_IN' &&
+         request.resource.data.get('status', '') == 'COMPLETED' &&
+         request.resource.data.get('internId', '') == resource.data.get('internId', '') &&
+         request.resource.data.get('applicableHourlyRate', 0) == resource.data.get('applicableHourlyRate', 0) &&
+         request.resource.data.get('totalMinutes', -1) >= 0 &&
+         request.resource.data.get('totalMinutes', 9999) <= 1440 &&
+         request.resource.data.diff(resource.data).affectedKeys()
+           .hasOnly(['checkOutTime', 'exitQrSessionId', 'status', 'totalMinutes', 'updatedAt']));
+
+      allow delete: if isAdmin();
+    }
+
+    // 6. Leave requests: Students only read/create PENDING or CANCEL their own PENDING; only Admin approves/rejects
+    match /leave_requests/{requestId} {
+      allow read: if isAdmin() || isMyIntern(resource.data.get('internId', ''));
+
+      allow create: if isAdmin() ||
+        (isMyIntern(request.resource.data.get('internId', '')) &&
+         request.resource.data.get('status', '') == 'PENDING' &&
+         request.resource.data.get('totalDays', 0) > 0 &&
+         request.resource.data.get('totalDays', 999) <= 60);
+
+      allow update: if isAdmin() ||
+        (isMyIntern(resource.data.get('internId', '')) &&
+         resource.data.get('status', '') == 'PENDING' &&
+         request.resource.data.get('status', '') == 'CANCELLED' &&
+         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'cancelledAt']));
+
+      allow delete: if isAdmin();
+    }
+
+    // 7. Monthly Payroll statements: Interns only read their own slips; writes strictly Admin
+    match /payroll/{payrollId} {
+      allow read: if isAdmin() || isMyIntern(resource.data.get('internId', ''));
+      allow write: if isAdmin();
+    }
+
+    // 8. Holiday calendar
+    match /holidays/{holidayId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    // 9. System audit trail: Append-only for verified Admins; immutable against edits/deletes
+    match /audit_logs/{logId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin();
+      allow update, delete: if false;
+    }
+
+    // 10. Global application settings (e.g., attendance_policy)
+    match /app_settings/{document} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+  }
+}

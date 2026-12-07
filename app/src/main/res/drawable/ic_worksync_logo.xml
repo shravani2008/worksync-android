@@ -1,0 +1,18 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Outer Shield / Corporate Badge -->
+    <path
+        android:fillColor="#FF2563EB"
+        android:pathData="M48,8 L84,22 L84,54 C84,74 48,88 48,88 C48,88 12,74 12,54 L12,22 Z" />
+    <!-- Clock / Synchronization Gear Arc -->
+    <path
+        android:fillColor="#FF38BDF8"
+        android:pathData="M48,24 C34.7,24 24,34.7 24,48 C24,61.3 34.7,72 48,72 C58.2,72 66.8,65.6 70.2,56.5 L63.6,54.2 C61.3,60.5 55.2,65 48,65 C38.6,65 31,57.4 31,48 C31,38.6 38.6,31 48,31 C53.3,31 58.1,33.5 61.2,37.3 L54,44 L76,44 L76,22 L68.8,29.2 C63.8,24.1 56.4,24 48,24 Z" />
+    <!-- Center Checkmark -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M44,53 L37.5,46.5 L34,50 L44,60 L62,42 L58.5,38.5 Z" />
+</vector>

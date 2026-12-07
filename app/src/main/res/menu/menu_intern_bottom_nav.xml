@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_intern_home"
+        android:icon="@drawable/ic_home"
+        android:title="Home" />
+    <item
+        android:id="@+id/nav_intern_attendance"
+        android:icon="@drawable/ic_attendance"
+        android:title="Attendance" />
+    <item
+        android:id="@+id/nav_intern_leave"
+        android:icon="@drawable/ic_leave"
+        android:title="Leaves" />
+    <item
+        android:id="@+id/nav_intern_payroll"
+        android:icon="@drawable/ic_payroll"
+        android:title="Payroll" />
+</menu>

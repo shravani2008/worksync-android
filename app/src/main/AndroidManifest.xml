@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Permissions for Firebase & Network Sync -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <!-- Permission & Feature for QR Code Scanning -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.camera.autofocus"
+        android:required="false" />
+
+    <!-- Permission for Notifications (Android 13+) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <application
+        android:name=".WorkSyncApp"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Worksync">
+
+        <!-- Launcher & Splash -->
+        <activity
+            android:name=".ui.auth.SplashActivity"
+            android:exported="true"
+            android:theme="@style/Theme.Worksync">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Authentication -->
+        <activity
+            android:name=".ui.auth.LoginActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Role Main Portals -->
+        <activity
+            android:name=".ui.intern.InternMainActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.admin.AdminMainActivity"
+            android:exported="false" />
+
+        <!-- Intern Management Activities -->
+        <activity
+            android:name=".ui.admin.interns.AddInternActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".ui.admin.interns.InternDetailActivity"
+            android:exported="false" />
+
+        <!-- Dynamic QR Attendance Activities -->
+        <activity
+            android:name=".ui.admin.qrmanagement.DynamicQRHostActivity"
+            android:exported="false"
+            android:keepScreenOn="true" />
+
+        <activity
+            android:name=".ui.intern.qrscan.QRScannerActivity"
+            android:exported="false" />
+
+        <!-- Payroll & Financial Management -->
+        <activity
+            android:name=".ui.admin.payroll.PayrollManagementActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Reports & Analytics -->
+        <activity
+            android:name=".ui.admin.reports.ReportsActivity"
+            android:exported="false" />
+
+        <!-- Holiday Calendar Management -->
+        <activity
+            android:name=".ui.admin.holidays.HolidayManagementActivity"
+            android:exported="false" />
+
+        <!-- Security & Audit Trail -->
+        <activity
+            android:name=".ui.admin.audit.AuditLogActivity"
+            android:exported="false" />
+
+        <!-- Android FileProvider for PDF Payslips and CSV Export Sharing -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="false" />
+
+    </application>
+
+</manifest>

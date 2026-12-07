@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <group android:checkableBehavior="single">
+        <item
+            android:id="@+id/nav_admin_dashboard"
+            android:icon="@drawable/ic_home"
+            android:title="Dashboard Overview" />
+        <item
+            android:id="@+id/nav_admin_qr_host"
+            android:icon="@drawable/ic_qr_code"
+            android:title="QR Attendance Kiosk" />
+        <item
+            android:id="@+id/nav_admin_live_attendance"
+            android:icon="@drawable/ic_attendance"
+            android:title="Live Attendance" />
+        <item
+            android:id="@+id/nav_admin_attendance_history"
+            android:icon="@drawable/ic_attendance"
+            android:title="Attendance History" />
+    </group>
+
+    <item android:title="Digital Team">
+        <menu>
+            <item
+                android:id="@+id/nav_admin_interns"
+                android:icon="@drawable/ic_interns"
+                android:title="Team Directory" />
+            <item
+                android:id="@+id/nav_admin_add_intern"
+                android:icon="@drawable/ic_add"
+                android:title="Enroll New Student" />
+            <item
+                android:id="@+id/nav_admin_leaves"
+                android:icon="@drawable/ic_leave"
+                android:title="Leave Approvals" />
+        </menu>
+    </item>
+
+    <item android:title="Finance &amp; Operations">
+        <menu>
+            <item
+                android:id="@+id/nav_admin_payroll"
+                android:icon="@drawable/ic_payroll"
+                android:title="Payroll Control" />
+            <item
+                android:id="@+id/nav_admin_holidays"
+                android:icon="@drawable/ic_calendar"
+                android:title="Holiday Calendar" />
+            <item
+                android:id="@+id/nav_admin_reports"
+                android:icon="@drawable/ic_report"
+                android:title="Reports &amp; Exports" />
+        </menu>
+    </item>
+
+    <item android:title="Governance &amp; System">
+        <menu>
+            <item
+                android:id="@+id/nav_admin_audit"
+                android:icon="@drawable/ic_shield"
+                android:title="Activity History (Audit)" />
+            <item
+                android:id="@+id/nav_admin_settings"
+                android:icon="@drawable/ic_settings"
+                android:title="System Settings" />
+            <item
+                android:id="@+id/nav_admin_signout"
+                android:icon="@drawable/ic_logout"
+                android:title="Sign Out" />
+        </menu>
+    </item>
+
+</menu>

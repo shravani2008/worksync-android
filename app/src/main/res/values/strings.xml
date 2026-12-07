@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">WorkSync</string>
+    <!-- Firebase Web Client ID from google-services.json (client_type 3) for project worksync-429ab -->
+    <string name="default_web_client_id">502125451666-b0pen2ip5sci4vbicslqki1l0ibmruuq.apps.googleusercontent.com</string>
+    <string name="error_google_sign_in">Google Sign-In was cancelled or failed.</string>
+    <string name="error_generic">An unexpected error occurred. Please try again.</string>
+    <string name="navigation_drawer_open">Open navigation drawer</string>
+    <string name="navigation_drawer_close">Close navigation drawer</string>
+</resources>

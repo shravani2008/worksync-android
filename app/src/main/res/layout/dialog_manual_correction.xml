@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="24dp">
+
+    <TextView
+        android:id="@+id/tvCorrectionDialogTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Manual Attendance Correction"
+        android:textAppearance="?attr/textAppearanceTitleMedium"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/tvCorrectionInternInfo"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:text="Intern: John Doe (WS-2026-0001) | Date: 2026-11-27"
+        android:textAppearance="?attr/textAppearanceBodySmall"
+        android:textColor="?android:attr/textColorSecondary" />
+
+    <!-- Check-In Time -->
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/tilCorrectionCheckIn"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:hint="Corrected Check-In Time *">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/etCorrectionCheckIn"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:focusable="false"
+            android:inputType="none" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <!-- Check-Out Time -->
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/tilCorrectionCheckOut"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:hint="Corrected Check-Out Time *">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/etCorrectionCheckOut"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:focusable="false"
+            android:inputType="none" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <!-- Daily Work Type & Rate -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:text="Work Type &amp; Hourly Rate *"
+        android:textAppearance="?attr/textAppearanceLabelMedium"
+        android:textStyle="bold" />
+
+    <Spinner
+        android:id="@+id/spinnerCorrectionWorkType"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:minHeight="44dp" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/tilCorrectionProjectName"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:hint="Outside Samiti Project Name (Optional)"
+        android:visibility="gone">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/etCorrectionProjectName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="textCapWords" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <!-- Mandatory Reason -->
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/tilCorrectionReason"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:hint="Mandatory Explanation Reason *">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/etCorrectionReason"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="top"
+            android:inputType="textMultiLine"
+            android:lines="3"
+            android:maxLines="5" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <!-- Audit Compliance Notice -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:background="#1AEAB308"
+        android:padding="10dp"
+        android:text="Notice: This correction will be permanently recorded in the immutable audit log with your Administrator identity."
+        android:textAppearance="?attr/textAppearanceLabelSmall"
+        android:textColor="#FFA16207" />
+
+</LinearLayout>

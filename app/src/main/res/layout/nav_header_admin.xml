@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?attr/colorPrimary"
+    android:gravity="bottom"
+    android:orientation="vertical"
+    android:padding="20dp"
+    android:theme="@style/ThemeOverlay.AppCompat.Dark">
+
+    <ImageView
+        android:id="@+id/ivAdminDrawerAvatar"
+        android:layout_width="64dp"
+        android:layout_height="64dp"
+        android:contentDescription="Student Welfare Foundation Logo"
+        android:src="@drawable/ic_samiti_logo" />
+
+    <TextView
+        android:id="@+id/tvAdminDrawerName"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:text="COO Administrator"
+        android:textAppearance="?attr/textAppearanceTitleMedium"
+        android:textColor="@android:color/white"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:text="Student Welfare Foundation"
+        android:textAppearance="?attr/textAppearanceLabelMedium"
+        android:textColor="#E2E8F0" />
+
+    <TextView
+        android:id="@+id/tvAdminDrawerEmail"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:text="coo@samiti.org"
+        android:textAppearance="?attr/textAppearanceBodySmall"
+        android:textColor="#CCFFFFFF" />
+
+    <com.google.android.material.chip.Chip
+        android:id="@+id/chipAdminDrawerRole"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="ADMIN"
+        android:textColor="@android:color/white"
+        android:textSize="10sp"
+        app:chipBackgroundColor="#33FFFFFF"
+        app:chipCornerRadius="6dp"
+        app:chipStrokeWidth="0dp" />
+
+</LinearLayout>

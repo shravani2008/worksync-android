@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_admin_dashboard"
+        android:icon="@drawable/ic_home"
+        android:title="Dashboard" />
+    <item
+        android:id="@+id/nav_admin_live_attendance"
+        android:icon="@drawable/ic_attendance"
+        android:title="Live Logs" />
+    <item
+        android:id="@+id/nav_admin_interns"
+        android:icon="@drawable/ic_interns"
+        android:title="Interns" />
+    <item
+        android:id="@+id/nav_admin_leaves"
+        android:icon="@drawable/ic_leave"
+        android:title="Approvals" />
+</menu>
