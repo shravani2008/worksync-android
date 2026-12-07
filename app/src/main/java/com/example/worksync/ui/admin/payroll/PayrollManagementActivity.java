@@ -1,7 +1,9 @@
 package com.example.worksync.ui.admin.payroll;
 
 import android.os.Bundle;
+import android.text.Editable;
 import android.text.InputType;
+import android.text.TextWatcher;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.LinearLayout;
@@ -19,6 +21,7 @@ import com.example.worksync.utils.PreferenceManager;
 import com.example.worksync.utils.WindowInsetsHelper;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import java.time.YearMonth;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
@@ -29,6 +32,8 @@ public class PayrollManagementActivity extends AppCompatActivity implements Admi
     private AdminPayrollAdapter adapter;
     private PreferenceManager preferenceManager;
     private YearMonth currentYm;
+    private List<PayrollRecord> allPayrollRecords = new ArrayList<>();
+    private String currentSearchQuery = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -43,6 +48,7 @@ public class PayrollManagementActivity extends AppCompatActivity implements Admi
 
         setupToolbar();
         setupRecyclerView();
+        setupSearchBar();
         setupMonthNavigation();
         observeViewModel();
 
@@ -57,6 +63,22 @@ public class PayrollManagementActivity extends AppCompatActivity implements Admi
         adapter = new AdminPayrollAdapter(this);
         binding.rvAdminPayroll.setLayoutManager(new LinearLayoutManager(this));
         binding.rvAdminPayroll.setAdapter(adapter);
+    }
+
+    private void setupSearchBar() {
+        binding.etSearchPayroll.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                currentSearchQuery = s != null ? s.toString().trim() : "";
+                applyPayrollFilter();
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {}
+        });
     }
 
     private void setupMonthNavigation() {
@@ -102,24 +124,17 @@ public class PayrollManagementActivity extends AppCompatActivity implements Admi
                     break;
                 case SUCCESS:
                     binding.progressBarPayroll.setVisibility(View.GONE);
-                    if (resource.getData() != null && !resource.getData().isEmpty()) {
-                        binding.tvAdminPayrollEmpty.setVisibility(View.GONE);
-                        binding.rvAdminPayroll.setVisibility(View.VISIBLE);
-                        adapter.submitList(resource.getData());
-                        updateSummaryBanner(resource.getData());
-                    } else {
-                        binding.tvAdminPayrollEmpty.setVisibility(View.VISIBLE);
-                        binding.rvAdminPayroll.setVisibility(View.GONE);
-                        adapter.submitList(null);
-                        updateSummaryBanner(null);
-                    }
+                    allPayrollRecords = resource.getData() != null
+                            ? new ArrayList<>(resource.getData())
+                            : new ArrayList<>();
+                    updateSummaryBanner(allPayrollRecords);
+                    applyPayrollFilter();
                     break;
                 case EMPTY:
                     binding.progressBarPayroll.setVisibility(View.GONE);
-                    binding.tvAdminPayrollEmpty.setVisibility(View.VISIBLE);
-                    binding.rvAdminPayroll.setVisibility(View.GONE);
-                    adapter.submitList(null);
+                    allPayrollRecords = new ArrayList<>();
                     updateSummaryBanner(null);
+                    applyPayrollFilter();
                     break;
                 case ERROR:
                     binding.progressBarPayroll.setVisibility(View.GONE);
@@ -171,6 +186,43 @@ public class PayrollManagementActivity extends AppCompatActivity implements Admi
                     break;
             }
         });
+    }
+
+    private void applyPayrollFilter() {
+        if (allPayrollRecords == null || allPayrollRecords.isEmpty()) {
+            adapter.submitList(null);
+            binding.rvAdminPayroll.setVisibility(View.GONE);
+            binding.tvAdminPayrollEmpty.setText(
+                    "No stipend slips calculated for this month yet.\nTap 'Calculate Monthly Stipend' above.");
+            binding.tvAdminPayrollEmpty.setVisibility(View.VISIBLE);
+            return;
+        }
+        String q = currentSearchQuery != null ? currentSearchQuery.toLowerCase(Locale.ENGLISH) : "";
+        List<PayrollRecord> filtered;
+        if (q.isEmpty()) {
+            filtered = allPayrollRecords;
+        } else {
+            filtered = new ArrayList<>();
+            for (PayrollRecord r : allPayrollRecords) {
+                if ((r.getInternName() != null && r.getInternName().toLowerCase(Locale.ENGLISH).contains(q))
+                        || (r.getInternId() != null && r.getInternId().toLowerCase(Locale.ENGLISH).contains(q))
+                        || (r.getDepartmentName() != null && r.getDepartmentName().toLowerCase(Locale.ENGLISH).contains(q))
+                        || (r.getPayrollStatus() != null && r.getPayrollStatus().toLowerCase(Locale.ENGLISH).contains(q))) {
+                    filtered.add(r);
+                }
+            }
+        }
+        if (filtered.isEmpty()) {
+            adapter.submitList(null);
+            binding.rvAdminPayroll.setVisibility(View.GONE);
+            binding.tvAdminPayrollEmpty.setText(
+                    String.format(Locale.ENGLISH, "No matching interns found for \"%s\".", currentSearchQuery));
+            binding.tvAdminPayrollEmpty.setVisibility(View.VISIBLE);
+        } else {
+            binding.tvAdminPayrollEmpty.setVisibility(View.GONE);
+            binding.rvAdminPayroll.setVisibility(View.VISIBLE);
+            adapter.submitList(filtered);
+        }
     }
 
     private void updateSummaryBanner(List<PayrollRecord> records) {
