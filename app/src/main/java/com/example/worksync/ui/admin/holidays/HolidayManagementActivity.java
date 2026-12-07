@@ -13,6 +13,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import com.example.worksync.data.model.Holiday;
 import com.example.worksync.databinding.ActivityHolidayManagementBinding;
 import com.example.worksync.utils.Constants;
+import com.example.worksync.utils.WindowInsetsHelper;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.firebase.firestore.FirebaseFirestore;
 import java.time.LocalDate;
@@ -33,6 +34,7 @@ public class HolidayManagementActivity extends AppCompatActivity implements Holi
         super.onCreate(savedInstanceState);
         binding = ActivityHolidayManagementBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        WindowInsetsHelper.applySystemBarInsets(binding.getRoot(), binding.toolbarHolidays);
 
         db = FirebaseFirestore.getInstance();
 

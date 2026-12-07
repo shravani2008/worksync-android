@@ -18,17 +18,31 @@ import com.example.worksync.data.model.PayrollRecord;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.time.format.DateTimeFormatter;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 public final class PdfGenerator {
 
     private PdfGenerator() {}
 
     public static void generateAndOpenPayslip(@NonNull Context context, @NonNull PayrollRecord record) {
+        generateAndOpenPayslip(context, record, Collections.emptyList());
+    }
+
+    public static void generateAndOpenPayslip(@NonNull Context context,
+                                              @NonNull PayrollRecord record,
+                                              @NonNull List<AttendanceRecord> monthAttendance) {
         PdfDocument document = new PdfDocument();
         // A4 page dimensions in PostScript points: 595 x 842
-        PdfDocument.PageInfo pageInfo = new PdfDocument.PageInfo.Builder(595, 842, 1).create();
+        int pageNumber = 1;
+        PdfDocument.PageInfo pageInfo = new PdfDocument.PageInfo.Builder(595, 842, pageNumber).create();
         PdfDocument.Page page = document.startPage(pageInfo);
         Canvas canvas = page.getCanvas();
 
@@ -37,145 +51,239 @@ public final class PdfGenerator {
 
         // Header Background
         paint.setColor(Color.parseColor("#1E3A8A")); // Deep blue
-        canvas.drawRect(0, 0, 595, 100, paint);
+        canvas.drawRect(0, 0, 595, 92, paint);
 
         // Header Title
         paint.setColor(Color.WHITE);
-        paint.setTextSize(22f);
+        paint.setTextSize(20f);
         paint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
-        canvas.drawText("WORKSYNC PAYSLIP", 40, 50, paint);
+        canvas.drawText("WORKSYNC PAYSLIP", 40, 44, paint);
 
         // Header Subtitle
-        paint.setTextSize(12f);
+        paint.setTextSize(11f);
         paint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.NORMAL));
-        canvas.drawText("Smart Internship Workforce & Attendance Management", 40, 75, paint);
+        canvas.drawText("Student Welfare Association • Digital Team Payroll Statement", 40, 68, paint);
 
-        int y = 140;
+        int y = 114;
 
         // Statement Period Box
         paint.setColor(Color.parseColor("#F3F4F6"));
-        canvas.drawRoundRect(40, y - 20, 555, y + 40, 8, 8, paint);
+        canvas.drawRoundRect(40, y - 10, 555, y + 40, 8, 8, paint);
 
         paint.setColor(Color.parseColor("#1F2937"));
-        paint.setTextSize(14f);
+        paint.setTextSize(13f);
         paint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
         String monthName = DateTimeUtils.getMonthName(record.getMonth());
-        canvas.drawText("PAYSLIP FOR PERIOD: " + monthName.toUpperCase(Locale.ENGLISH) + " " + record.getYear(), 55, y + 5, paint);
+        canvas.drawText("PAYSLIP FOR PERIOD: " + monthName.toUpperCase(Locale.ENGLISH) + " " + record.getYear(), 55, y + 10, paint);
 
-        paint.setTextSize(11f);
+        paint.setTextSize(10f);
         paint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.NORMAL));
-        canvas.drawText("Payroll ID: " + record.getPayrollId() + " | Status: " + record.getPayrollStatus(), 55, y + 26, paint);
+        canvas.drawText("Payroll ID: " + record.getPayrollId() + " | Status: " + record.getPayrollStatus(), 55, y + 28, paint);
 
-        y += 75;
+        y += 62;
 
-        // Section: Intern Information
+        // Section: Intern Information (NO fixed Hourly Rate row)
         paint.setColor(Color.parseColor("#1E3A8A"));
-        paint.setTextSize(13f);
+        paint.setTextSize(12f);
         paint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
         canvas.drawText("INTERN INFORMATION", 40, y, paint);
 
         paint.setColor(Color.parseColor("#E5E7EB"));
-        paint.setStrokeWidth(1.5f);
-        canvas.drawLine(40, y + 6, 555, y + 6, paint);
+        paint.setStrokeWidth(1.2f);
+        canvas.drawLine(40, y + 5, 555, y + 5, paint);
 
-        y += 26;
+        y += 22;
         paint.setColor(Color.parseColor("#374151"));
-        paint.setTextSize(11f);
+        paint.setTextSize(10.5f);
         paint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.NORMAL));
 
         canvas.drawText("Full Name: " + (record.getInternName() != null ? record.getInternName() : "N/A"), 40, y, paint);
         canvas.drawText("Intern ID: " + record.getInternId(), 320, y, paint);
 
-        y += 20;
+        y += 18;
         canvas.drawText("Department: " + (record.getDepartmentName() != null ? record.getDepartmentName() : "General"), 40, y, paint);
-        canvas.drawText("Hourly Rate: ₹" + String.format(Locale.ENGLISH, "%.2f", record.getHourlyRate()) + " / hour", 320, y, paint);
+        canvas.drawText("Period: " + monthName + " " + record.getYear(), 320, y, paint);
 
-        y += 40;
+        y += 26;
 
         // Section: Attendance & Working Hours
         paint.setColor(Color.parseColor("#1E3A8A"));
-        paint.setTextSize(13f);
+        paint.setTextSize(12f);
         paint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
         canvas.drawText("ATTENDANCE & HOURS SUMMARY", 40, y, paint);
 
         paint.setColor(Color.parseColor("#E5E7EB"));
-        canvas.drawLine(40, y + 6, 555, y + 6, paint);
+        canvas.drawLine(40, y + 5, 555, y + 5, paint);
 
-        y += 26;
+        y += 22;
         paint.setColor(Color.parseColor("#374151"));
-        paint.setTextSize(11f);
+        paint.setTextSize(10.5f);
         paint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.NORMAL));
 
         canvas.drawText("Total Days Worked: " + record.getTotalAttendanceDays() + " days", 40, y, paint);
         canvas.drawText("Approved Leaves: " + record.getApprovedLeaveDays() + " days", 320, y, paint);
 
-        y += 20;
+        y += 18;
         canvas.drawText("Total Working Hours: " + String.format(Locale.ENGLISH, "%.2f hrs", record.getTotalWorkingHours()), 40, y, paint);
         canvas.drawText("Unpaid Leaves: " + record.getUnpaidLeaveDays() + " days", 320, y, paint);
 
-        y += 20;
+        y += 18;
         canvas.drawText("Avg Hours / Day: " + String.format(Locale.ENGLISH, "%.2f hrs", record.getAverageWorkingHoursPerDay()), 40, y, paint);
 
         if (record.getRateBreakdown() != null && !record.getRateBreakdown().trim().isEmpty()) {
-            y += 18;
-            paint.setTextSize(9.5f);
+            y += 16;
+            paint.setTextSize(9f);
             paint.setColor(Color.parseColor("#1E3A8A"));
-            canvas.drawText("Work Breakdown: " + record.getRateBreakdown().trim(), 40, y, paint);
-            paint.setTextSize(11f);
+            String bd = "Work Summary: " + record.getRateBreakdown().trim();
+            if (bd.length() > 95) bd = bd.substring(0, 92) + "...";
+            canvas.drawText(bd, 40, y, paint);
+            paint.setTextSize(10.5f);
             paint.setColor(Color.parseColor("#374151"));
         }
 
-        y += 34;
+        y += 24;
+
+        // Section: Full 1-to-30/31 Day-by-Day Attendance & Daily Payment Ledger Table
+        paint.setColor(Color.parseColor("#1E3A8A"));
+        paint.setTextSize(12f);
+        paint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
+        canvas.drawText("DAILY PAYMENT STATEMENT (" + monthName.toUpperCase(Locale.ENGLISH) + " " + record.getYear() + ")", 40, y, paint);
+        y += 12;
+
+        drawPayslipDailyTableHeader(canvas, paint, y);
+        y += 16;
+
+        Map<String, AttendanceRecord> attByDate = new HashMap<>();
+        for (AttendanceRecord ar : monthAttendance) {
+            if (ar != null && ar.getDate() != null) {
+                attByDate.put(ar.getDate(), ar);
+            }
+        }
+
+        int safeYear = record.getYear() > 0 ? record.getYear() : LocalDate.now().getYear();
+        int safeMonth = (record.getMonth() >= 1 && record.getMonth() <= 12) ? record.getMonth() : 1;
+        YearMonth ym = YearMonth.of(safeYear, safeMonth);
+        int daysInMonth = ym.lengthOfMonth();
+        DateTimeFormatter rowDateFmt = DateTimeFormatter.ofPattern("dd MMM yyyy", Locale.ENGLISH);
+
+        for (int day = 1; day <= daysInMonth; day++) {
+            if (y > 775) {
+                drawPayslipFooter(canvas, paint, pageNumber);
+                document.finishPage(page);
+
+                pageNumber++;
+                pageInfo = new PdfDocument.PageInfo.Builder(595, 842, pageNumber).create();
+                page = document.startPage(pageInfo);
+                canvas = page.getCanvas();
+                y = 48;
+
+                drawPayslipDailyTableHeader(canvas, paint, y);
+                y += 16;
+            }
+
+            LocalDate dateObj = ym.atDay(day);
+            String isoDate = dateObj.toString();
+            AttendanceRecord ar = attByDate.get(isoDate);
+
+            if (day % 2 == 0) {
+                paint.setColor(Color.parseColor("#F8FAFC"));
+                canvas.drawRect(40, y - 11, 555, y + 5, paint);
+            }
+
+            String workText;
+            double dailyPay = 0.0;
+            if (ar != null && ar.getTotalMinutes() > 0) {
+                double hrs = ar.getTotalHours();
+                double rate = ar.getApplicableHourlyRate() > 0 ? ar.getApplicableHourlyRate() : 70.0;
+                dailyPay = hrs * rate;
+                workText = ar.getFormattedWorkSummary() + String.format(Locale.ENGLISH, " • %.2fh", hrs);
+            } else if (ar != null) {
+                workText = ar.getFormattedWorkSummary() + " (" + ar.getStatus() + ")";
+            } else if (dateObj.getDayOfWeek() == DayOfWeek.SUNDAY) {
+                workText = "Sunday (Off)";
+            } else {
+                workText = "-";
+            }
+            if (workText.length() > 54) {
+                workText = workText.substring(0, 51) + "...";
+            }
+
+            paint.setColor(Color.parseColor("#334155"));
+            paint.setTextSize(8.5f);
+            paint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.NORMAL));
+            canvas.drawText(dateObj.format(rowDateFmt), 46, y, paint);
+            canvas.drawText(workText, 140, y, paint);
+            if (dailyPay > 0) {
+                paint.setColor(Color.parseColor("#0F172A"));
+                paint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
+            }
+            canvas.drawText(String.format(Locale.ENGLISH, "₹ %.2f", dailyPay), 475, y, paint);
+
+            paint.setColor(Color.parseColor("#E2E8F0"));
+            paint.setStrokeWidth(0.7f);
+            canvas.drawLine(40, y + 5, 555, y + 5, paint);
+            y += 16;
+        }
+
+        if (y > 625) {
+            drawPayslipFooter(canvas, paint, pageNumber);
+            document.finishPage(page);
+
+            pageNumber++;
+            pageInfo = new PdfDocument.PageInfo.Builder(595, 842, pageNumber).create();
+            page = document.startPage(pageInfo);
+            canvas = page.getCanvas();
+            y = 50;
+        } else {
+            y += 18;
+        }
 
         // Section: Earnings Breakdown
         paint.setColor(Color.parseColor("#1E3A8A"));
-        paint.setTextSize(13f);
+        paint.setTextSize(12f);
         paint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
-        canvas.drawText("EARNINGS & REMUNERATION", 40, y, paint);
+        canvas.drawText("TOTAL PAYMENT SUMMARY", 40, y, paint);
 
         paint.setColor(Color.parseColor("#E5E7EB"));
+        paint.setStrokeWidth(1.2f);
         canvas.drawLine(40, y + 6, 555, y + 6, paint);
 
-        y += 26;
+        y += 22;
         paint.setColor(Color.parseColor("#374151"));
-        paint.setTextSize(11f);
+        paint.setTextSize(10.5f);
         paint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.NORMAL));
 
-        canvas.drawText("Gross Earnings (Hours × Rate):", 40, y, paint);
-        canvas.drawText(String.format(Locale.ENGLISH, "₹ %.2f", record.getGrossEarnings()), 460, y, paint);
+        canvas.drawText("Gross Daily Payment Total (" + daysInMonth + " Days):", 40, y, paint);
+        canvas.drawText(String.format(Locale.ENGLISH, "₹ %.2f", record.getGrossEarnings()), 465, y, paint);
 
-        y += 20;
+        y += 18;
         String adjLabel = record.getAdjustments() >= 0 ? "Adjustments (Bonus/Incentive):" : "Adjustments (Deduction):";
         canvas.drawText(adjLabel, 40, y, paint);
-        canvas.drawText(String.format(Locale.ENGLISH, "₹ %.2f", record.getAdjustments()), 460, y, paint);
+        canvas.drawText(String.format(Locale.ENGLISH, "₹ %.2f", record.getAdjustments()), 465, y, paint);
 
         if (record.getAdjustmentReason() != null && !record.getAdjustmentReason().isEmpty()) {
-            y += 16;
+            y += 15;
             paint.setTextSize(9f);
             paint.setColor(Color.parseColor("#6B7280"));
-            canvas.drawText("Reason: " + record.getAdjustmentReason(), 55, y, paint);
-            paint.setTextSize(11f);
+            canvas.drawText("Reason: " + record.getAdjustmentReason(), 52, y, paint);
+            paint.setTextSize(10.5f);
             paint.setColor(Color.parseColor("#374151"));
         }
 
-        y += 26;
-        paint.setColor(Color.parseColor("#E5E7EB"));
-        canvas.drawLine(40, y, 555, y, paint);
-
-        // Highlight Box: Final Payable Amount
-        y += 16;
+        // Highlight Box: Total Payable Amount
+        y += 18;
         paint.setColor(Color.parseColor("#DCFCE7")); // light green box
-        canvas.drawRoundRect(40, y, 555, y + 50, 8, 8, paint);
+        canvas.drawRoundRect(40, y, 555, y + 46, 8, 8, paint);
 
         paint.setColor(Color.parseColor("#15803D"));
-        paint.setTextSize(14f);
+        paint.setTextSize(13f);
         paint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
-        canvas.drawText("NET PAYABLE REMUNERATION:", 55, y + 32, paint);
+        canvas.drawText("TOTAL PAYMENT (NET PAYABLE):", 55, y + 29, paint);
 
-        paint.setTextSize(16f);
-        canvas.drawText(String.format(Locale.ENGLISH, "₹ %.2f", record.getFinalPayableAmount()), 420, y + 32, paint);
+        paint.setTextSize(15f);
+        canvas.drawText(String.format(Locale.ENGLISH, "₹ %.2f", record.getFinalPayableAmount()), 445, y + 29, paint);
 
-        y += 75;
+        y += 66;
 
         // Payment Settlement Details
         if (record.getPaymentReference() != null && !record.getPaymentReference().isEmpty()) {
@@ -190,12 +298,7 @@ public final class PdfGenerator {
             }
         }
 
-        // Footer Note
-        paint.setColor(Color.parseColor("#9CA3AF"));
-        paint.setTextSize(9f);
-        paint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.ITALIC));
-        canvas.drawText("This is an electronically generated salary payslip by WorkSync Corporate HR Portal.", 40, 780, paint);
-        canvas.drawText("Official company record valid without manual signature.", 40, 794, paint);
+        drawPayslipFooter(canvas, paint, pageNumber);
 
         document.finishPage(page);
 
@@ -381,7 +484,7 @@ public final class PdfGenerator {
 
         paint.setTextSize(11f);
         paint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.NORMAL));
-        canvas.drawText("Student Welfare Foundation • Period: " + periodTitle + " | Students: " + records.size(), 32, 60, paint);
+        canvas.drawText("Student Welfare Association • Period: " + periodTitle + " | Students: " + records.size(), 32, 60, paint);
 
         double totalPayout = 0.0;
         for (PayrollRecord r : records) {
@@ -410,7 +513,7 @@ public final class PdfGenerator {
                 paint.setColor(Color.parseColor("#64748B"));
                 paint.setTextSize(9f);
                 paint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.ITALIC));
-                canvas.drawText("Student Welfare Foundation • WorkSync Digital Team Stipend Statement — Page " + pageNumber, 32, 570, paint);
+                canvas.drawText("Student Welfare Association • WorkSync Digital Team Stipend Statement — Page " + pageNumber, 32, 570, paint);
                 document.finishPage(page);
 
                 pageNumber++;
@@ -437,12 +540,11 @@ public final class PdfGenerator {
             }
 
             canvas.drawText(label, 36, y, paint);
-            canvas.drawText(String.valueOf(r.getTotalAttendanceDays()), 220, y, paint);
-            canvas.drawText(String.format(Locale.ENGLISH, "%.2fh", r.getTotalWorkingHours()), 285, y, paint);
-            canvas.drawText(String.format(Locale.ENGLISH, "%.2fh", r.getAverageWorkingHoursPerDay()), 355, y, paint);
-            canvas.drawText(String.format(Locale.ENGLISH, "₹%.0f", r.getHourlyRate()), 430, y, paint);
-            canvas.drawText(String.format(Locale.ENGLISH, "₹%.2f", r.getGrossEarnings()), 490, y, paint);
-            canvas.drawText(String.format(Locale.ENGLISH, "%+.2f", r.getAdjustments()), 565, y, paint);
+            canvas.drawText(String.valueOf(r.getTotalAttendanceDays()), 235, y, paint);
+            canvas.drawText(String.format(Locale.ENGLISH, "%.2fh", r.getTotalWorkingHours()), 315, y, paint);
+            canvas.drawText(String.format(Locale.ENGLISH, "%.2fh", r.getAverageWorkingHoursPerDay()), 395, y, paint);
+            canvas.drawText(String.format(Locale.ENGLISH, "₹%.2f", r.getGrossEarnings()), 475, y, paint);
+            canvas.drawText(String.format(Locale.ENGLISH, "%+.2f", r.getAdjustments()), 555, y, paint);
             canvas.drawText(String.format(Locale.ENGLISH, "₹%.2f", r.getFinalPayableAmount()), 630, y, paint);
             canvas.drawText(statusLabel, 715, y, paint);
 
@@ -455,7 +557,7 @@ public final class PdfGenerator {
         paint.setColor(Color.parseColor("#64748B"));
         paint.setTextSize(9f);
         paint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.ITALIC));
-        canvas.drawText("Student Welfare Foundation • WorkSync Digital Team Stipend Statement — Page " + pageNumber, 32, 570, paint);
+        canvas.drawText("Student Welfare Association • WorkSync Digital Team Stipend Statement — Page " + pageNumber, 32, 570, paint);
 
         document.finishPage(page);
 
@@ -483,6 +585,24 @@ public final class PdfGenerator {
         }
     }
 
+    private static void drawPayslipDailyTableHeader(@NonNull Canvas canvas, @NonNull Paint paint, int y) {
+        paint.setColor(Color.parseColor("#E2E8F0"));
+        canvas.drawRect(40, y - 12, 555, y + 6, paint);
+        paint.setColor(Color.parseColor("#0F172A"));
+        paint.setTextSize(8.5f);
+        paint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
+        canvas.drawText("Date", 46, y, paint);
+        canvas.drawText("Work Type & Hours", 140, y, paint);
+        canvas.drawText("Daily Payment", 475, y, paint);
+    }
+
+    private static void drawPayslipFooter(@NonNull Canvas canvas, @NonNull Paint paint, int pageNumber) {
+        paint.setColor(Color.parseColor("#9CA3AF"));
+        paint.setTextSize(8.5f);
+        paint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.ITALIC));
+        canvas.drawText("Student Welfare Association • Electronically generated Payslip (Page " + pageNumber + ")", 40, 812, paint);
+    }
+
     private static void drawPayrollSummaryTableHeader(@NonNull Canvas canvas, @NonNull Paint paint, int y) {
         paint.setColor(Color.parseColor("#E5E7EB"));
         canvas.drawRect(32, y - 16, 810, y + 8, paint);
@@ -490,12 +610,11 @@ public final class PdfGenerator {
         paint.setTextSize(9f);
         paint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
         canvas.drawText("Student (ID)", 36, y, paint);
-        canvas.drawText("Days Worked", 220, y, paint);
-        canvas.drawText("Total Hours", 285, y, paint);
-        canvas.drawText("Avg Hrs/Day", 355, y, paint);
-        canvas.drawText("Rate", 430, y, paint);
-        canvas.drawText("Gross", 490, y, paint);
-        canvas.drawText("Adj", 565, y, paint);
+        canvas.drawText("Days Worked", 235, y, paint);
+        canvas.drawText("Total Hours", 315, y, paint);
+        canvas.drawText("Avg Hrs/Day", 395, y, paint);
+        canvas.drawText("Gross", 475, y, paint);
+        canvas.drawText("Adj", 555, y, paint);
         canvas.drawText("Net Payable", 630, y, paint);
         canvas.drawText("Status", 715, y, paint);
     }

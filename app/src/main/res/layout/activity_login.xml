@@ -22,7 +22,7 @@
                 android:layout_width="88dp"
                 android:layout_height="88dp"
                 android:layout_marginTop="16dp"
-                android:contentDescription="Student Welfare Foundation Logo"
+                android:contentDescription="Student Welfare Association Logo"
                 android:src="@drawable/ic_samiti_logo"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
@@ -149,7 +149,9 @@
                         app:boxCornerRadiusBottomStart="12dp"
                         app:boxCornerRadiusTopEnd="12dp"
                         app:boxCornerRadiusTopStart="12dp"
-                        app:endIconMode="password_toggle">
+                        app:endIconContentDescription="Show or hide password"
+                        app:endIconMode="password_toggle"
+                        app:endIconTint="@color/text_secondary">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/etPassword"
@@ -284,14 +286,14 @@
                 <ImageView
                     android:layout_width="24dp"
                     android:layout_height="24dp"
-                    android:contentDescription="Student Welfare Foundation"
+                    android:contentDescription="Student Welfare Association"
                     android:src="@drawable/ic_samiti_logo" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
-                    android:text="Student Welfare Foundation"
+                    android:text="Student Welfare Association"
                     android:textAppearance="?attr/textAppearanceLabelLarge"
                     android:textColor="@color/brand_navy"
                     android:textStyle="bold" />

@@ -80,7 +80,7 @@ public final class CsvExporter {
         try (Writer writer = new OutputStreamWriter(new FileOutputStream(file), StandardCharsets.UTF_8)) {
             writer.write('\uFEFF');
             // Header row
-            writer.append("PayrollID,InternID,InternName,Department,Year,Month,TotalDaysWorked,TotalWorkingMinutes,TotalWorkingHours,AverageHoursPerDay,ApprovedLeaves,UnpaidLeaves,HourlyRate,GrossEarnings,Adjustments,AdjustmentReason,FinalPayableAmount,PayrollStatus,PaymentStatus,PaymentReference,PaymentDate\n");
+            writer.append("PayrollID,InternID,InternName,Department,Year,Month,TotalDaysWorked,TotalWorkingMinutes,TotalWorkingHours,AverageHoursPerDay,ApprovedLeaves,UnpaidLeaves,GrossEarnings,Adjustments,AdjustmentReason,FinalPayableAmount,PayrollStatus,PaymentStatus,PaymentReference,PaymentDate,RateBreakdown\n");
 
             for (PayrollRecord r : records) {
                 writer.append(escape(r.getPayrollId())).append(",")
@@ -95,7 +95,6 @@ public final class CsvExporter {
                         .append(String.format(Locale.ENGLISH, "%.2f", r.getAverageWorkingHoursPerDay())).append(",")
                         .append(String.valueOf(r.getApprovedLeaveDays())).append(",")
                         .append(String.valueOf(r.getUnpaidLeaveDays())).append(",")
-                        .append(String.format(Locale.ENGLISH, "%.2f", r.getHourlyRate())).append(",")
                         .append(String.format(Locale.ENGLISH, "%.2f", r.getGrossEarnings())).append(",")
                         .append(String.format(Locale.ENGLISH, "%.2f", r.getAdjustments())).append(",")
                         .append(escape(r.getAdjustmentReason())).append(",")
@@ -103,7 +102,8 @@ public final class CsvExporter {
                         .append(escape(r.getPayrollStatus())).append(",")
                         .append(escape(r.getPaymentStatus())).append(",")
                         .append(escape(r.getPaymentReference())).append(",")
-                        .append(escape(r.getPaymentDate() != null ? DateTimeUtils.formatDate(r.getPaymentDate()) : ""))
+                        .append(escape(r.getPaymentDate() != null ? DateTimeUtils.formatDate(r.getPaymentDate()) : "")).append(",")
+                        .append(escape(r.getRateBreakdown()))
                         .append("\n");
             }
 

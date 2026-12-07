@@ -13,7 +13,7 @@
         android:id="@+id/ivAdminDrawerAvatar"
         android:layout_width="64dp"
         android:layout_height="64dp"
-        android:contentDescription="Student Welfare Foundation Logo"
+        android:contentDescription="Student Welfare Association Logo"
         android:src="@drawable/ic_samiti_logo" />
 
     <TextView
@@ -30,7 +30,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="2dp"
-        android:text="Student Welfare Foundation"
+        android:text="Student Welfare Association"
         android:textAppearance="?attr/textAppearanceLabelMedium"
         android:textColor="#E2E8F0" />
 

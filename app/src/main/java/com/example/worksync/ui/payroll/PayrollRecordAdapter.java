@@ -76,10 +76,9 @@ public class PayrollRecordAdapter extends ListAdapter<PayrollRecord, PayrollReco
                     record.getTotalWorkingHours(),
                     record.getTotalAttendanceDays()));
 
-            String rateText = String.format(Locale.ENGLISH, "Rate: ₹%.2f/hr", record.getHourlyRate());
-            if (record.getRateBreakdown() != null && !record.getRateBreakdown().trim().isEmpty()) {
-                rateText += " (" + record.getRateBreakdown().trim() + ")";
-            }
+            String rateText = (record.getRateBreakdown() != null && !record.getRateBreakdown().trim().isEmpty())
+                    ? record.getRateBreakdown().trim()
+                    : "Payable via daily work-type logs";
             binding.tvPayrollRate.setText(rateText);
 
             binding.tvPayrollAmount.setText(String.format(Locale.ENGLISH,

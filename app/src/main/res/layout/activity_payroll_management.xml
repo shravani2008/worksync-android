@@ -80,7 +80,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="Computes each student's Worked Hours × Hourly Rate for this month so you can approve, adjust bonus/cut, and generate PDF Stipend Slips."
+                    android:text="Computes each student's Daily Hours × Daily Work-Type Rate for this month so you can approve, adjust bonus/cut, and generate PDF Stipend Slips."
                     android:textAppearance="?attr/textAppearanceLabelSmall"
                     android:textColor="@color/text_secondary" />
 

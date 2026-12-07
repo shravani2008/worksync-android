@@ -205,6 +205,9 @@ public class PayrollCalculatorTest {
         assertTrue(com.example.worksync.data.model.WorkType.isAllowedTierRate(50.0));
         assertTrue(com.example.worksync.data.model.WorkType.isAllowedTierRate(100.0));
         assertFalse(com.example.worksync.data.model.WorkType.isAllowedTierRate(250.0));
+        assertEquals(
+                com.example.worksync.data.model.WorkType.OUTSIDE_SAMITI_CUSTOM,
+                com.example.worksync.data.model.WorkType.fromKeyOrRate(null, 150.0));
     }
 }
 

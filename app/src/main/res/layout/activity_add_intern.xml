@@ -159,6 +159,24 @@
                     android:inputType="none" />
             </com.google.android.material.textfield.TextInputLayout>
 
+            <!-- Custom Department Input (shown when "Other" selected) -->
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilCustomDepartment"
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:hint="Enter Custom Department / Field *"
+                android:visibility="gone">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etCustomDepartment"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="textCapWords"
+                    android:maxLines="1" />
+            </com.google.android.material.textfield.TextInputLayout>
+
             <!-- Joining Date -->
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/tilJoiningDate"
@@ -229,20 +247,18 @@
                 android:textAppearance="?attr/textAppearanceLabelMedium"
                 android:textColor="?attr/colorPrimary" />
 
-            <!-- Hourly Payment Rate -->
+            <!-- Hourly Rate field intentionally removed (daily work-type rates chosen on QR check-in) -->
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/tilHourlyRate"
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:hint="Hourly Rate (₹) *">
+                android:visibility="gone">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etHourlyRate"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:inputType="numberDecimal"
                     android:text="70.0" />
             </com.google.android.material.textfield.TextInputLayout>
 

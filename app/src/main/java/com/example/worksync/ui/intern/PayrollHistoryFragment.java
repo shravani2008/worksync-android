@@ -91,7 +91,27 @@ public class PayrollHistoryFragment extends Fragment implements PayrollRecordAda
 
     @Override
     public void onDownloadPayslip(@NonNull PayrollRecord record) {
-        PdfGenerator.generateAndOpenPayslip(requireContext(), record);
+        if (record.getInternId() == null || record.getYear() <= 0 || record.getMonth() <= 0) {
+            PdfGenerator.generateAndOpenPayslip(requireContext(), record);
+            return;
+        }
+        new com.example.worksync.data.repository.AttendanceRepository()
+                .getInternAttendanceForMonth(record.getInternId(), record.getYear(), record.getMonth(),
+                        new com.example.worksync.data.repository.AttendanceRepository.AttendanceCallback<java.util.List<com.example.worksync.data.model.AttendanceRecord>>() {
+                            @Override
+                            public void onSuccess(java.util.List<com.example.worksync.data.model.AttendanceRecord> records) {
+                                if (getContext() != null) {
+                                    PdfGenerator.generateAndOpenPayslip(requireContext(), record, records);
+                                }
+                            }
+
+                            @Override
+                            public void onError(String errorMessage) {
+                                if (getContext() != null) {
+                                    PdfGenerator.generateAndOpenPayslip(requireContext(), record);
+                                }
+                            }
+                        });
     }
 
     @Override

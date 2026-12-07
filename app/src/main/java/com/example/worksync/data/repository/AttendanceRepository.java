@@ -119,6 +119,39 @@ public class AttendanceRepository {
     }
 
     /**
+     * Fetches attendance records for an individual intern within a specific calendar month (YYYY-MM).
+     */
+    public void getInternAttendanceForMonth(@NonNull String internId,
+                                            int year,
+                                            int month,
+                                            @NonNull AttendanceCallback<List<AttendanceRecord>> callback) {
+        java.time.YearMonth ym = java.time.YearMonth.of(year, month);
+        String startDate = ym.atDay(1).toString();
+        String endDate = ym.atEndOfMonth().toString();
+        firestore.collection(Constants.COLLECTION_ATTENDANCE)
+                .whereEqualTo("internId", internId)
+                .get()
+                .addOnSuccessListener(querySnapshot -> {
+                    List<AttendanceRecord> list = new ArrayList<>();
+                    if (querySnapshot != null) {
+                        for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
+                            AttendanceRecord record = doc.toObject(AttendanceRecord.class);
+                            if (record != null) {
+                                record.setAttendanceId(doc.getId());
+                                if (record.getDate() != null
+                                        && record.getDate().compareTo(startDate) >= 0
+                                        && record.getDate().compareTo(endDate) <= 0) {
+                                    list.add(record);
+                                }
+                            }
+                        }
+                    }
+                    callback.onSuccess(list);
+                })
+                .addOnFailureListener(e -> callback.onError("Failed to fetch monthly attendance: " + e.getMessage()));
+    }
+
+    /**
      * Fetches recent attendance records across all interns ordered by date & check-in time descending (index-free).
      */
     public void getAllAttendanceRecords(@NonNull AttendanceCallback<List<AttendanceRecord>> callback) {
@@ -205,6 +238,22 @@ public class AttendanceRepository {
                                   WorkType workType,
                                   String projectName,
                                   @NonNull AttendanceCallback<AttendanceRecord> callback) {
+        double rate = workType != null ? workType.getHourlyRate() : 0.0;
+        correctAttendance(attendanceId, newCheckIn, newCheckOut, reason, adminUid, workType, rate, projectName, callback);
+    }
+
+    /**
+     * Performs an audited administrator attendance correction supporting custom WorkType rates (> ₹100).
+     */
+    public void correctAttendance(@NonNull String attendanceId,
+                                  @NonNull Timestamp newCheckIn,
+                                  @NonNull Timestamp newCheckOut,
+                                  @NonNull String reason,
+                                  @NonNull String adminUid,
+                                  WorkType workType,
+                                  double overrideHourlyRate,
+                                  String projectName,
+                                  @NonNull AttendanceCallback<AttendanceRecord> callback) {
 
         if (reason.trim().isEmpty()) {
             callback.onError("A mandatory explanation reason is required for attendance correction.");
@@ -217,7 +266,7 @@ public class AttendanceRepository {
         }
 
         long totalMinutes = WorkingHoursCalculator.calculateWorkingMinutes(newCheckIn, newCheckOut);
-        directCorrectAttendance(attendanceId, newCheckIn, newCheckOut, totalMinutes, reason, adminUid, workType, projectName, callback);
+        directCorrectAttendance(attendanceId, newCheckIn, newCheckOut, totalMinutes, reason, adminUid, workType, overrideHourlyRate, projectName, callback);
     }
 
     private void directCorrectAttendance(@NonNull String attendanceId,
@@ -227,6 +276,7 @@ public class AttendanceRepository {
                                          @NonNull String reason,
                                          @NonNull String adminUid,
                                          WorkType workType,
+                                         double overrideHourlyRate,
                                          String projectName,
                                          @NonNull AttendanceCallback<AttendanceRecord> callback) {
         DocumentReference ref = firestore.collection(Constants.COLLECTION_ATTENDANCE).document(attendanceId);
@@ -240,8 +290,11 @@ public class AttendanceRepository {
         update.put("correctedBy", adminUid);
         update.put("correctedAt", FieldValue.serverTimestamp());
         update.put("updatedAt", FieldValue.serverTimestamp());
+        double resolvedRate = (workType != null && workType.isCustomRate())
+                ? overrideHourlyRate
+                : (workType != null ? workType.getHourlyRate() : overrideHourlyRate);
         if (workType != null) {
-            update.put("applicableHourlyRate", workType.getHourlyRate());
+            update.put("applicableHourlyRate", resolvedRate);
             update.put("workType", workType.name());
             update.put("workTypeLabel", workType.getShortLabel());
             update.put("projectName", (workType.isExternalProject() && projectName != null) ? projectName.trim() : "");
@@ -250,7 +303,7 @@ public class AttendanceRepository {
         ref.update(update)
                 .addOnSuccessListener(aVoid -> {
                     String rateNote = workType != null
-                            ? " | Rate: " + workType.getShortLabel() + " (₹" + Math.round(workType.getHourlyRate()) + "/hr)"
+                            ? " | Rate: " + workType.getShortLabel() + " (₹" + Math.round(resolvedRate) + "/hr)"
                             : "";
                     com.example.worksync.utils.AuditLogger.logAdminAction(
                             adminUid, "ATTENDANCE_CORRECTED", "ATTENDANCE", attendanceId,

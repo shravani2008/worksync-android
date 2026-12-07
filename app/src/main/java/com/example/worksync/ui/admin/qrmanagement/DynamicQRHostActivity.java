@@ -12,6 +12,7 @@ import com.example.worksync.data.repository.QRSessionRepository;
 import com.example.worksync.databinding.ActivityDynamicQrHostBinding;
 import com.example.worksync.utils.Constants;
 import com.example.worksync.utils.PreferenceManager;
+import com.example.worksync.utils.WindowInsetsHelper;
 import com.google.firebase.firestore.ListenerRegistration;
 
 public class DynamicQRHostActivity extends AppCompatActivity {
@@ -30,6 +31,7 @@ public class DynamicQRHostActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         binding = ActivityDynamicQrHostBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        WindowInsetsHelper.applySystemBarInsets(binding.getRoot(), binding.toolbarQRHost);
 
         repository = new QRSessionRepository();
         preferenceManager = new PreferenceManager(this);

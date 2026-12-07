@@ -13,6 +13,7 @@ import com.example.worksync.R;
 import com.example.worksync.databinding.ActivityInternMainBinding;
 import com.example.worksync.ui.auth.LoginActivity;
 import com.example.worksync.utils.PreferenceManager;
+import com.example.worksync.utils.WindowInsetsHelper;
 import com.google.firebase.auth.FirebaseAuth;
 
 public class InternMainActivity extends AppCompatActivity {
@@ -33,6 +34,7 @@ public class InternMainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         binding = ActivityInternMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        WindowInsetsHelper.applySystemBarInsets(binding.getRoot(), binding.toolbarIntern);
 
         preferenceManager = new PreferenceManager(this);
 
@@ -102,7 +104,7 @@ public class InternMainActivity extends AppCompatActivity {
                     }
                     if (doc != null) {
                         if (!doc.exists()) {
-                            forceRevokeSession("Access Denied: Your profile was deleted from Team Directory.");
+                            forceRevokeSession("Access Denied: Your profile was deleted from Team Intern.");
                             return;
                         }
                         String status = doc.getString("status");

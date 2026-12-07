@@ -65,7 +65,6 @@ public class InternAdapter extends ListAdapter<Intern, InternAdapter.InternViewH
             binding.tvItemInternName.setText(intern.getFullName());
             binding.tvItemEnrollmentId.setText(intern.getInternId());
             binding.tvItemDepartment.setText(intern.getDepartmentName());
-            binding.tvItemHourlyRate.setText("₹" + intern.getHourlyRate() + " / hr");
 
             InternStatus status = intern.getInternStatus();
             binding.chipItemStatus.setText(status.name());

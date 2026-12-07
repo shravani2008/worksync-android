@@ -240,7 +240,7 @@ public class InternRepository {
     }
 
     /**
-     * Permanently removes an intern from Team Directory and immediately revokes app access
+     * Permanently removes an intern from Team Intern and immediately revokes app access
      * on any linked user account while preserving historical attendance/payroll records.
      */
     public void deleteIntern(@NonNull String internId, String adminUid, @NonNull RepositoryCallback<Void> callback) {
@@ -285,7 +285,7 @@ public class InternRepository {
 
                         recordAuditLog(adminUid, "INTERN_DELETED", internId,
                                 "Removed intern " + (fullName != null ? fullName : internId)
-                                        + " (" + internId + ") from Team Directory and denied app access.");
+                                        + " (" + internId + ") from Team Intern and denied app access.");
                         callback.onSuccess(null);
                     })
                     .addOnFailureListener(e -> callback.onError("Failed to delete intern: " + e.getMessage()));

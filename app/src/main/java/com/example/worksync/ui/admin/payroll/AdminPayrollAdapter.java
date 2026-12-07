@@ -78,10 +78,9 @@ public class AdminPayrollAdapter extends ListAdapter<PayrollRecord, AdminPayroll
             binding.tvAdminPayrollDepartment.setText(record.getDepartmentName() != null ? record.getDepartmentName() : "General");
 
             String rateSummary = String.format(Locale.ENGLISH,
-                    "%.2f hrs • %d days • ₹%.2f/hr",
+                    "%.2f hrs • %d days worked",
                     record.getTotalWorkingHours(),
-                    record.getTotalAttendanceDays(),
-                    record.getHourlyRate());
+                    record.getTotalAttendanceDays());
             if (record.getRateBreakdown() != null && !record.getRateBreakdown().trim().isEmpty()) {
                 rateSummary += "\n" + record.getRateBreakdown().trim();
             }

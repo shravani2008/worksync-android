@@ -12,6 +12,7 @@ import com.example.worksync.utils.Constants;
 import com.example.worksync.utils.CsvExporter;
 import com.example.worksync.utils.DateTimeUtils;
 import com.example.worksync.utils.PdfGenerator;
+import com.example.worksync.utils.WindowInsetsHelper;
 import com.example.worksync.utils.XlsxExporter;
 import com.google.firebase.firestore.FirebaseFirestore;
 import java.time.YearMonth;
@@ -30,6 +31,7 @@ public class ReportsActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         binding = ActivityReportsBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        WindowInsetsHelper.applySystemBarInsets(binding.getRoot(), binding.toolbarReports);
 
         db = FirebaseFirestore.getInstance();
         currentYm = YearMonth.now(DateTimeUtils.DEFAULT_ZONE);

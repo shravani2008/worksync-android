@@ -96,7 +96,7 @@ public final class XlsxExporter {
             ));
         }
 
-        String title = "Student Welfare Foundation • WorkSync Attendance Report (" + periodTitle + ")";
+        String title = "Student Welfare Association • WorkSync Attendance Report (" + periodTitle + ")";
         WorkbookResult result = buildFormattedXlsx(
                 "Attendance Log", title, headers, rows, new HashSet<>(Arrays.asList(7, 8, 10, 11)), null);
 
@@ -116,7 +116,6 @@ public final class XlsxExporter {
                 "Total Days Worked",
                 "Total Hours Worked",
                 "Avg Hours / Day",
-                "Effective Rate (₹)",
                 "Gross Earnings (₹)",
                 "Adjustments (₹)",
                 "Adjustment Reason",
@@ -163,7 +162,6 @@ public final class XlsxExporter {
                     days,
                     hours,
                     avgHrs,
-                    rate,
                     gross,
                     adj,
                     r.getAdjustmentReason() != null && !r.getAdjustmentReason().trim().isEmpty()
@@ -189,7 +187,6 @@ public final class XlsxExporter {
                 sumDays,
                 roundTwo(sumHours),
                 avgTeamDaily,
-                "",
                 roundTwo(sumGross),
                 roundTwo(sumAdj),
                 "",
@@ -201,13 +198,13 @@ public final class XlsxExporter {
                 ""
         );
 
-        String title = "Student Welfare Foundation • Monthly Stipend Payroll Statement (" + periodTitle + ")";
+        String title = "Student Welfare Association • Monthly Stipend Payroll Statement (" + periodTitle + ")";
         WorkbookResult result = buildFormattedXlsx(
                 "Payroll Statement",
                 title,
                 headers,
                 rows,
-                new HashSet<>(Arrays.asList(5, 6, 7, 8, 9, 10, 12)),
+                new HashSet<>(Arrays.asList(5, 6, 7, 8, 9, 11)),
                 totalsRow
         );
 

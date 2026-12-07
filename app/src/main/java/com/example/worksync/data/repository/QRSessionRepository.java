@@ -301,10 +301,28 @@ public class QRSessionRepository {
                                    @NonNull WorkType workType,
                                    String projectName,
                                    @NonNull SessionCallback<AttendanceRecord> callback) {
+        commitEntryCheckIn(ctx, workType, workType.getHourlyRate(), projectName, callback);
+    }
+
+    /**
+     * Commits an ENTRY attendance check-in supporting both preset WorkType tiers and custom Outside Samiti price (> ₹100).
+     */
+    public void commitEntryCheckIn(@NonNull ValidatedQrContext ctx,
+                                   @NonNull WorkType workType,
+                                   double customOrPresetRate,
+                                   String projectName,
+                                   @NonNull SessionCallback<AttendanceRecord> callback) {
         String attendanceDocId = ctx.getInternId() + "_" + ctx.getTodayDateStr();
         DocumentReference attRef = firestore.collection(Constants.COLLECTION_ATTENDANCE).document(attendanceDocId);
         String cleanProject = (workType.isExternalProject() && projectName != null)
                 ? projectName.trim() : "";
+        double effectiveRate = workType.isCustomRate()
+                ? customOrPresetRate
+                : (workType.getHourlyRate() > 0 ? workType.getHourlyRate() : Constants.DEFAULT_HOURLY_RATE);
+        if (effectiveRate <= 0) {
+            callback.onError("Please enter a valid hourly rate greater than zero.");
+            return;
+        }
 
         Map<String, Object> attData = new HashMap<>();
         attData.put("attendanceId", attendanceDocId);
@@ -315,7 +333,7 @@ public class QRSessionRepository {
         attData.put("checkInTime", FieldValue.serverTimestamp());
         attData.put("status", AttendanceStatus.CHECKED_IN.name());
         attData.put("entryQrSessionId", ctx.getSessionId());
-        attData.put("applicableHourlyRate", workType.getHourlyRate());
+        attData.put("applicableHourlyRate", effectiveRate);
         attData.put("workType", workType.name());
         attData.put("workTypeLabel", workType.getShortLabel());
         attData.put("projectName", cleanProject);
@@ -336,7 +354,7 @@ public class QRSessionRepository {
                     r.setInternName(ctx.getResolvedName());
                     r.setDepartmentId(ctx.getResolvedDept());
                     r.setCheckInTime(ctx.getServerNow());
-                    r.setApplicableHourlyRate(workType.getHourlyRate());
+                    r.setApplicableHourlyRate(effectiveRate);
                     r.setWorkType(workType.name());
                     r.setWorkTypeLabel(workType.getShortLabel());
                     r.setProjectName(cleanProject);

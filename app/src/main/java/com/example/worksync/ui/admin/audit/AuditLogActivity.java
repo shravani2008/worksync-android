@@ -8,6 +8,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import com.example.worksync.data.model.AuditLog;
 import com.example.worksync.databinding.ActivityAuditLogsBinding;
 import com.example.worksync.utils.Constants;
+import com.example.worksync.utils.WindowInsetsHelper;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
 import java.util.ArrayList;
@@ -24,6 +25,7 @@ public class AuditLogActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         binding = ActivityAuditLogsBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        WindowInsetsHelper.applySystemBarInsets(binding.getRoot(), binding.toolbarAudit);
 
         db = FirebaseFirestore.getInstance();
 

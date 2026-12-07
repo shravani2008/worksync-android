@@ -233,6 +233,10 @@ public class LiveAttendanceFragment extends Fragment {
 
         WorkType initialWt = WorkType.fromKeyOrRate(record.getWorkType(), record.getApplicableHourlyRate());
         dialogBinding.spinnerCorrectionWorkType.setSelection(initialWt.ordinal());
+        dialogBinding.tilCorrectionCustomRate.setVisibility(initialWt.isCustomRate() ? View.VISIBLE : View.GONE);
+        if (initialWt.isCustomRate() && record.getApplicableHourlyRate() > 0) {
+            dialogBinding.etCorrectionCustomRate.setText(String.valueOf(record.getApplicableHourlyRate()));
+        }
         dialogBinding.tilCorrectionProjectName.setVisibility(initialWt.isExternalProject() ? View.VISIBLE : View.GONE);
         if (record.getProjectName() != null) {
             dialogBinding.etCorrectionProjectName.setText(record.getProjectName());
@@ -241,6 +245,8 @@ public class LiveAttendanceFragment extends Fragment {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
                 WorkType picked = workTypes[position];
+                dialogBinding.tilCorrectionCustomRate.setVisibility(
+                        picked.isCustomRate() ? View.VISIBLE : View.GONE);
                 dialogBinding.tilCorrectionProjectName.setVisibility(
                         picked.isExternalProject() ? View.VISIBLE : View.GONE);
             }
@@ -292,11 +298,34 @@ public class LiveAttendanceFragment extends Fragment {
             String adminUid = preferenceManager.getUid();
             int wtIdx = dialogBinding.spinnerCorrectionWorkType.getSelectedItemPosition();
             WorkType selectedWt = (wtIdx >= 0 && wtIdx < workTypes.length) ? workTypes[wtIdx] : WorkType.SAMITI_WORK;
+            double overrideRate = selectedWt.getHourlyRate();
+            if (selectedWt.isCustomRate()) {
+                String customRateStr = dialogBinding.etCorrectionCustomRate.getText() != null
+                        ? dialogBinding.etCorrectionCustomRate.getText().toString().trim()
+                        : "";
+                if (customRateStr.isEmpty()) {
+                    dialogBinding.etCorrectionCustomRate.setError("Enter custom hourly rate in ₹");
+                    dialogBinding.etCorrectionCustomRate.requestFocus();
+                    return;
+                }
+                try {
+                    overrideRate = Double.parseDouble(customRateStr);
+                    if (overrideRate <= 0 || overrideRate > 5000) {
+                        dialogBinding.etCorrectionCustomRate.setError("Rate must be between ₹1 and ₹5000/hr");
+                        dialogBinding.etCorrectionCustomRate.requestFocus();
+                        return;
+                    }
+                } catch (NumberFormatException ex) {
+                    dialogBinding.etCorrectionCustomRate.setError("Invalid numeric rate");
+                    dialogBinding.etCorrectionCustomRate.requestFocus();
+                    return;
+                }
+            }
             String projectNote = dialogBinding.etCorrectionProjectName.getText() != null
                     ? dialogBinding.etCorrectionProjectName.getText().toString().trim()
                     : "";
             repository.correctAttendance(record.getAttendanceId(), newCheckIn, newCheckOut, reason,
-                    adminUid != null ? adminUid : "ADMIN", selectedWt, projectNote,
+                    adminUid != null ? adminUid : "ADMIN", selectedWt, overrideRate, projectNote,
                     new AttendanceRepository.AttendanceCallback<AttendanceRecord>() {
                         @Override
                         public void onSuccess(AttendanceRecord data) {

@@ -16,6 +16,7 @@ import com.example.worksync.databinding.ActivityAddInternBinding;
 import com.example.worksync.utils.Constants;
 import com.example.worksync.utils.DateTimeUtils;
 import com.example.worksync.utils.PreferenceManager;
+import com.example.worksync.utils.WindowInsetsHelper;
 import com.google.firebase.Timestamp;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -34,6 +35,7 @@ public class AddInternActivity extends AppCompatActivity {
     private Timestamp selectedStartDate;
     private Timestamp selectedEndDate;
     private Department selectedDepartment;
+    private boolean isOtherDepartmentSelected = false;
     private final List<Department> departmentList = new ArrayList<>();
     private boolean isEditMode = false;
     private String editInternId;
@@ -47,6 +49,7 @@ public class AddInternActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         binding = ActivityAddInternBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        WindowInsetsHelper.applySystemBarInsets(binding.getRoot(), binding.toolbarAddIntern);
 
         viewModel = new ViewModelProvider(this).get(InternManagementViewModel.class);
         preferenceManager = new PreferenceManager(this);
@@ -143,12 +146,18 @@ public class AddInternActivity extends AppCompatActivity {
             if ((intern.getDepartmentId() != null && intern.getDepartmentId().equals(dept.getDepartmentId()))
                     || (intern.getDepartmentName() != null && intern.getDepartmentName().equalsIgnoreCase(dept.getName()))) {
                 selectedDepartment = dept;
+                isOtherDepartmentSelected = false;
+                binding.tilCustomDepartment.setVisibility(View.GONE);
                 binding.actvDepartment.setText(dept.getName(), false);
                 return;
             }
         }
         if (intern.getDepartmentName() != null && !intern.getDepartmentName().trim().isEmpty()) {
-            binding.actvDepartment.setText(intern.getDepartmentName(), false);
+            isOtherDepartmentSelected = true;
+            selectedDepartment = null;
+            binding.actvDepartment.setText("Other", false);
+            binding.tilCustomDepartment.setVisibility(View.VISIBLE);
+            binding.etCustomDepartment.setText(intern.getDepartmentName().trim());
         }
     }
 
@@ -257,16 +266,29 @@ public class AddInternActivity extends AppCompatActivity {
                 for (Department d : departmentList) {
                     names.add(d.getName());
                 }
+                names.add("Other");
 
                 ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_dropdown_item_1line, names);
                 binding.actvDepartment.setAdapter(adapter);
                 if (isEditMode && editingIntern != null) {
                     selectMatchingDepartment(editingIntern);
-                } else if (selectedDepartment == null && !departmentList.isEmpty()) {
+                } else if (selectedDepartment == null && !isOtherDepartmentSelected && !departmentList.isEmpty()) {
                     selectedDepartment = departmentList.get(0);
                     binding.actvDepartment.setText(selectedDepartment.getName(), false);
                 }
-                binding.actvDepartment.setOnItemClickListener((parent, view, position, id) -> selectedDepartment = departmentList.get(position));
+                binding.actvDepartment.setOnItemClickListener((parent, view, position, id) -> {
+                    if (position >= departmentList.size()) {
+                        isOtherDepartmentSelected = true;
+                        selectedDepartment = null;
+                        binding.tilCustomDepartment.setVisibility(View.VISIBLE);
+                        binding.etCustomDepartment.requestFocus();
+                    } else {
+                        isOtherDepartmentSelected = false;
+                        selectedDepartment = departmentList.get(position);
+                        binding.tilCustomDepartment.setError(null);
+                        binding.tilCustomDepartment.setVisibility(View.GONE);
+                    }
+                });
             }
         });
 
@@ -347,12 +369,31 @@ public class AddInternActivity extends AppCompatActivity {
             binding.tilEnrollmentId.setError(null);
         }
 
-        if (selectedDepartment == null) {
+        if (!isOtherDepartmentSelected && selectedDepartment == null) {
             binding.tilDepartment.setError("Please select a team/department");
             binding.actvDepartment.requestFocus();
             return;
         } else {
             binding.tilDepartment.setError(null);
+        }
+
+        String finalDepartmentId;
+        String finalDepartmentName;
+        if (isOtherDepartmentSelected) {
+            String customDept = binding.etCustomDepartment.getText() != null
+                    ? binding.etCustomDepartment.getText().toString().trim()
+                    : "";
+            if (customDept.isEmpty()) {
+                binding.tilCustomDepartment.setError("Please enter department / field name");
+                binding.etCustomDepartment.requestFocus();
+                return;
+            }
+            binding.tilCustomDepartment.setError(null);
+            finalDepartmentId = "dept_other";
+            finalDepartmentName = customDept;
+        } else {
+            finalDepartmentId = selectedDepartment.getDepartmentId();
+            finalDepartmentName = selectedDepartment.getName();
         }
 
         if (selectedJoiningDate == null) {
@@ -388,20 +429,9 @@ public class AddInternActivity extends AppCompatActivity {
             binding.tilEndDate.setError(null);
         }
 
-        double hourlyRate = 70.0;
-        try {
-            hourlyRate = Double.parseDouble(rateStr);
-            if (hourlyRate <= 0) {
-                binding.tilHourlyRate.setError("Hourly rate must be greater than zero");
-                binding.etHourlyRate.requestFocus();
-                return;
-            }
-            binding.tilHourlyRate.setError(null);
-        } catch (NumberFormatException e) {
-            binding.tilHourlyRate.setError("Invalid rate format");
-            binding.etHourlyRate.requestFocus();
-            return;
-        }
+        double hourlyRate = (isEditMode && editingIntern != null && editingIntern.getHourlyRate() > 0)
+                ? editingIntern.getHourlyRate()
+                : Constants.DEFAULT_HOURLY_RATE;
 
         Intern intern = (isEditMode && editingIntern != null) ? editingIntern : new Intern();
         intern.setInternId(enrollmentId);
@@ -409,8 +439,8 @@ public class AddInternActivity extends AppCompatActivity {
         intern.setEmail(email.toLowerCase(Locale.ENGLISH));
         intern.setSecondaryEmail(secondaryEmail.isEmpty() ? "" : secondaryEmail.toLowerCase(Locale.ENGLISH));
         intern.setMobileNumber(mobile);
-        intern.setDepartmentId(selectedDepartment.getDepartmentId());
-        intern.setDepartmentName(selectedDepartment.getName());
+        intern.setDepartmentId(finalDepartmentId);
+        intern.setDepartmentName(finalDepartmentName);
         intern.setJoiningDate(selectedJoiningDate);
         intern.setStartDate(selectedStartDate);
         intern.setEndDate(selectedEndDate);

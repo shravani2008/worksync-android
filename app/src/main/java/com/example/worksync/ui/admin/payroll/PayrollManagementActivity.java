@@ -16,6 +16,7 @@ import com.example.worksync.ui.payroll.PayrollViewModel;
 import com.example.worksync.utils.DateTimeUtils;
 import com.example.worksync.utils.PdfGenerator;
 import com.example.worksync.utils.PreferenceManager;
+import com.example.worksync.utils.WindowInsetsHelper;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import java.time.YearMonth;
 import java.util.List;
@@ -34,6 +35,7 @@ public class PayrollManagementActivity extends AppCompatActivity implements Admi
         super.onCreate(savedInstanceState);
         binding = ActivityPayrollManagementBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        WindowInsetsHelper.applySystemBarInsets(binding.getRoot(), binding.toolbarPayroll);
 
         viewModel = new ViewModelProvider(this).get(PayrollViewModel.class);
         preferenceManager = new PreferenceManager(this);
@@ -307,6 +309,22 @@ public class PayrollManagementActivity extends AppCompatActivity implements Admi
 
     @Override
     public void onDownloadSlip(@NonNull PayrollRecord record) {
-        PdfGenerator.generateAndOpenPayslip(this, record);
+        if (record.getInternId() == null || record.getYear() <= 0 || record.getMonth() <= 0) {
+            PdfGenerator.generateAndOpenPayslip(this, record);
+            return;
+        }
+        new com.example.worksync.data.repository.AttendanceRepository()
+                .getInternAttendanceForMonth(record.getInternId(), record.getYear(), record.getMonth(),
+                        new com.example.worksync.data.repository.AttendanceRepository.AttendanceCallback<List<com.example.worksync.data.model.AttendanceRecord>>() {
+                            @Override
+                            public void onSuccess(List<com.example.worksync.data.model.AttendanceRecord> records) {
+                                PdfGenerator.generateAndOpenPayslip(PayrollManagementActivity.this, record, records);
+                            }
+
+                            @Override
+                            public void onError(String errorMessage) {
+                                PdfGenerator.generateAndOpenPayslip(PayrollManagementActivity.this, record);
+                            }
+                        });
     }
 }

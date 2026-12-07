@@ -36,6 +36,7 @@ import com.example.worksync.data.repository.QRSessionRepository;
 import com.example.worksync.databinding.ActivityQrScannerBinding;
 import com.example.worksync.utils.DateTimeUtils;
 import com.example.worksync.utils.PreferenceManager;
+import com.example.worksync.utils.WindowInsetsHelper;
 import com.google.common.util.concurrent.ListenableFuture;
 import com.google.mlkit.vision.barcode.BarcodeScanner;
 import com.google.mlkit.vision.barcode.BarcodeScannerOptions;
@@ -75,6 +76,7 @@ public class QRScannerActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         binding = ActivityQrScannerBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        WindowInsetsHelper.applySystemBarInsets(binding.getRoot(), binding.scannerTopBar);
 
         repository = new QRSessionRepository();
         preferenceManager = new PreferenceManager(this);
@@ -269,49 +271,85 @@ public class QRScannerActivity extends AppCompatActivity {
         radioGroup.check(defaultRadioId);
         container.addView(radioGroup);
 
+        EditText etCustomRate = new EditText(this);
+        etCustomRate.setHint("Enter Hourly Price (₹/hr) * e.g. 120, 150");
+        etCustomRate.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        etCustomRate.setVisibility(View.GONE);
+        LinearLayout.LayoutParams rateParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        rateParams.topMargin = pad / 2;
+        etCustomRate.setLayoutParams(rateParams);
+        container.addView(etCustomRate);
+
         EditText etProjectName = new EditText(this);
         etProjectName.setHint("Outside Samiti Project Name (Optional)");
         etProjectName.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
         etProjectName.setVisibility(View.GONE);
         LinearLayout.LayoutParams etParams = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        etParams.topMargin = pad / 2;
+        etParams.topMargin = pad / 3;
         etProjectName.setLayoutParams(etParams);
         container.addView(etProjectName);
 
         radioGroup.setOnCheckedChangeListener((group, checkedId) -> {
             RadioButton checked = group.findViewById(checkedId);
             WorkType picked = checked != null ? (WorkType) checked.getTag() : WorkType.SAMITI_WORK;
+            etCustomRate.setVisibility(picked != null && picked.isCustomRate() ? View.VISIBLE : View.GONE);
             etProjectName.setVisibility(picked != null && picked.isExternalProject() ? View.VISIBLE : View.GONE);
         });
 
-        new AlertDialog.Builder(this)
+        AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle("Today's Work Type & Payment")
                 .setView(container)
                 .setCancelable(false)
-                .setPositiveButton("Confirm Check-In", (dialog, which) -> {
-                    int checkedId = radioGroup.getCheckedRadioButtonId();
-                    RadioButton checked = radioGroup.findViewById(checkedId);
-                    WorkType chosen = checked != null ? (WorkType) checked.getTag() : WorkType.SAMITI_WORK;
-                    String projectNote = etProjectName.getText() != null ? etProjectName.getText().toString().trim() : "";
+                .setPositiveButton("Confirm Check-In", null)
+                .setNegativeButton("Cancel", (d, which) -> isProcessing.set(false))
+                .create();
+        dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            int checkedId = radioGroup.getCheckedRadioButtonId();
+            RadioButton checked = radioGroup.findViewById(checkedId);
+            WorkType chosen = checked != null ? (WorkType) checked.getTag() : WorkType.SAMITI_WORK;
+            double rateToSave = chosen.getHourlyRate();
+            if (chosen.isCustomRate()) {
+                String rateStr = etCustomRate.getText() != null ? etCustomRate.getText().toString().trim() : "";
+                if (rateStr.isEmpty()) {
+                    etCustomRate.setError("Enter custom hourly rate in ₹");
+                    etCustomRate.requestFocus();
+                    return;
+                }
+                try {
+                    rateToSave = Double.parseDouble(rateStr);
+                    if (rateToSave <= 0 || rateToSave > 5000) {
+                        etCustomRate.setError("Enter rate between ₹1 and ₹5000/hr");
+                        etCustomRate.requestFocus();
+                        return;
+                    }
+                } catch (NumberFormatException ex) {
+                    etCustomRate.setError("Enter a valid numeric rate");
+                    etCustomRate.requestFocus();
+                    return;
+                }
+            }
 
-                    binding.layoutScannerProcessing.setVisibility(View.VISIBLE);
-                    repository.commitEntryCheckIn(ctx, chosen, projectNote,
-                            new QRSessionRepository.SessionCallback<AttendanceRecord>() {
-                                @Override
-                                public void onSuccess(AttendanceRecord record) {
-                                    binding.layoutScannerProcessing.setVisibility(View.GONE);
-                                    showSuccessDialog(record, "ENTRY");
-                                }
+            String projectNote = etProjectName.getText() != null ? etProjectName.getText().toString().trim() : "";
+            dialog.dismiss();
 
-                                @Override
-                                public void onError(String errorMessage) {
-                                    showScanError(errorMessage);
-                                }
-                            });
-                })
-                .setNegativeButton("Cancel", (dialog, which) -> isProcessing.set(false))
-                .show();
+            binding.layoutScannerProcessing.setVisibility(View.VISIBLE);
+            repository.commitEntryCheckIn(ctx, chosen, rateToSave, projectNote,
+                    new QRSessionRepository.SessionCallback<AttendanceRecord>() {
+                        @Override
+                        public void onSuccess(AttendanceRecord record) {
+                            binding.layoutScannerProcessing.setVisibility(View.GONE);
+                            showSuccessDialog(record, "ENTRY");
+                        }
+
+                        @Override
+                        public void onError(String errorMessage) {
+                            showScanError(errorMessage);
+                        }
+                    });
+        }));
+        dialog.show();
     }
 
     private void showSuccessDialog(AttendanceRecord record, String action) {

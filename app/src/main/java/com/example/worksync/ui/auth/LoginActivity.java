@@ -28,6 +28,7 @@ import com.example.worksync.data.repository.AuthRepository;
 import com.example.worksync.databinding.ActivityLoginBinding;
 import com.example.worksync.ui.admin.AdminMainActivity;
 import com.example.worksync.ui.intern.InternMainActivity;
+import com.example.worksync.utils.WindowInsetsHelper;
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption;
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
 import com.google.android.material.snackbar.Snackbar;
@@ -45,6 +46,7 @@ public class LoginActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         binding = ActivityLoginBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        WindowInsetsHelper.applySystemBarInsets(binding.getRoot(), null);
 
         authViewModel = new ViewModelProvider(this).get(AuthViewModel.class);
         credentialManager = CredentialManager.create(this);

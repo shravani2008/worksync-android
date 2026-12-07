@@ -266,7 +266,7 @@ public class AuthRepository {
                                     .addOnSuccessListener(internSnap -> {
                                         if (!internSnap.exists()) {
                                             rejectUnauthorized(firebaseUser, deleteAuthIfDenied,
-                                                    "Access Denied: Your intern profile has been removed from the Team Directory.",
+                                                    "Access Denied: Your intern profile has been removed from Team Intern.",
                                                     callback);
                                             return;
                                         }

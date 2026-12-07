@@ -176,7 +176,7 @@ public class AdminMainActivity extends AppCompatActivity implements NavigationVi
         if (id == R.id.nav_admin_dashboard) {
             loadFragment(new AdminDashboardFragment(), "Dashboard Overview");
         } else if (id == R.id.nav_admin_interns) {
-            loadFragment(new InternManagementFragment(), "Team Directory");
+            loadFragment(new InternManagementFragment(), "Team Intern");
         } else if (id == R.id.nav_admin_add_intern) {
             openAddIntern();
         } else if (id == R.id.nav_admin_qr_host) {
@@ -211,13 +211,13 @@ public class AdminMainActivity extends AppCompatActivity implements NavigationVi
                 ? currentUser.getEmail() : preferenceManager.getEmail();
 
         new AlertDialog.Builder(this)
-                .setTitle("Student Welfare Foundation • Settings")
+                .setTitle("Student Welfare Association • Settings")
                 .setMessage("WorkSync Digital Team Portal v1.0\n" +
                         "Signed-in Admin: " + (signedInEmail != null ? signedInEmail : "Not verified") + "\n\n" +
                         "Security & System Status:\n" +
                         "• App Check: ACTIVE\n" +
                         "• Dynamic QR Tokens: 32-byte SHA-256 (45s window)\n" +
-                        "• Default Hourly Stipend Rate: ₹70.0 / hr\n" +
+                        "• Daily Work-Type Rates: ₹50 / ₹70 / ₹80 / ₹90 / ₹100 / Custom\n" +
                         "• Sunday & Holiday Exclusion: Enabled\n" +
                         "• Activity Audit Trail: Append-Only Enabled\n\n" +
                         "Tap 'Test DB Connection' below to verify live Firebase Firestore connectivity.")

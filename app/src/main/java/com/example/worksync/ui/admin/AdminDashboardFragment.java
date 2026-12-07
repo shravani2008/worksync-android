@@ -71,7 +71,7 @@ public class AdminDashboardFragment extends Fragment {
 
         binding.cardTotalInterns.setOnClickListener(v -> {
             if (getActivity() instanceof AdminMainActivity) {
-                ((AdminMainActivity) getActivity()).loadFragment(new InternManagementFragment(), "Team Directory");
+                ((AdminMainActivity) getActivity()).loadFragment(new InternManagementFragment(), "Team Intern");
             }
         });
 

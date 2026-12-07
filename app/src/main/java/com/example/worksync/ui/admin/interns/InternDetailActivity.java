@@ -16,6 +16,7 @@ import com.example.worksync.databinding.ActivityInternDetailBinding;
 import com.example.worksync.utils.Constants;
 import com.example.worksync.utils.DateTimeUtils;
 import com.example.worksync.utils.PreferenceManager;
+import com.example.worksync.utils.WindowInsetsHelper;
 
 public class InternDetailActivity extends AppCompatActivity {
 
@@ -31,6 +32,7 @@ public class InternDetailActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         binding = ActivityInternDetailBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        WindowInsetsHelper.applySystemBarInsets(binding.getRoot(), binding.toolbarInternDetail);
 
         viewModel = new ViewModelProvider(this).get(InternManagementViewModel.class);
         preferenceManager = new PreferenceManager(this);
@@ -87,7 +89,6 @@ public class InternDetailActivity extends AppCompatActivity {
             binding.llDetailSecondaryEmail.setVisibility(View.GONE);
         }
         binding.tvDetailMobile.setText(intern.getMobileNumber());
-        binding.tvDetailHourlyRate.setText("₹" + intern.getHourlyRate() + " / hour");
 
         String startDateStr = DateTimeUtils.formatDate(intern.getStartDate());
         String endDateStr = DateTimeUtils.formatDate(intern.getEndDate());
@@ -103,7 +104,6 @@ public class InternDetailActivity extends AppCompatActivity {
         binding.btnToggleStatus.setOnClickListener(v -> confirmStatusChange());
         binding.btnMarkCompleted.setOnClickListener(v -> confirmMarkCompleted());
         binding.btnDeleteIntern.setOnClickListener(v -> confirmDeleteIntern());
-        binding.btnEditHourlyRate.setOnClickListener(v -> showEditHourlyRateDialog());
     }
 
     private void showEditHourlyRateDialog() {
@@ -198,7 +198,7 @@ public class InternDetailActivity extends AppCompatActivity {
 
         new AlertDialog.Builder(this)
                 .setTitle("Mark Internship Completed")
-                .setMessage("Mark " + currentIntern.getFullName() + "'s internship as COMPLETED? After completion, you can delete their profile from Team Directory to permanently deny app access.")
+                .setMessage("Mark " + currentIntern.getFullName() + "'s internship as COMPLETED? After completion, you can delete their profile from Team Intern to permanently deny app access.")
                 .setPositiveButton("Mark Completed", (dialog, which) -> {
                     String adminUid = preferenceManager.getUid();
                     pendingStatusTarget = InternStatus.COMPLETED;
@@ -214,8 +214,8 @@ public class InternDetailActivity extends AppCompatActivity {
 
         new AlertDialog.Builder(this)
                 .setTitle("Delete Student & Deny Access")
-                .setMessage("Remove " + currentIntern.getFullName() + " (" + currentIntern.getInternId() + ") from Team Directory?\n\n"
-                        + "• They will be removed from the active Team Directory.\n"
+                .setMessage("Remove " + currentIntern.getFullName() + " (" + currentIntern.getInternId() + ") from Team Intern?\n\n"
+                        + "• They will be removed from Team Intern.\n"
                         + "• Their WorkSync app access will be permanently denied immediately.\n"
                         + "• Past attendance and payroll audit records remain safely preserved.")
                 .setPositiveButton("Delete & Deny Access", (dialog, which) -> {
@@ -252,11 +252,11 @@ public class InternDetailActivity extends AppCompatActivity {
                 binding.btnDeleteIntern.setEnabled(false);
                 binding.btnDeleteIntern.setText("Deleting...");
             } else if (resource.isSuccess()) {
-                Toast.makeText(this, "Student removed from Team Directory and app access denied.", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, "Student removed from Team Intern and app access denied.", Toast.LENGTH_LONG).show();
                 finish();
             } else if (resource.isError()) {
                 binding.btnDeleteIntern.setEnabled(true);
-                binding.btnDeleteIntern.setText("Delete Student from Team Directory");
+                binding.btnDeleteIntern.setText("Delete Student from Team Intern");
                 Toast.makeText(this, "Failed to delete student: " + resource.getMessage(), Toast.LENGTH_LONG).show();
             }
         });

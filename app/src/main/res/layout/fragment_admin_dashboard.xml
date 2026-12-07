@@ -18,14 +18,6 @@
             android:textAppearance="?attr/textAppearanceTitleLarge"
             android:textStyle="bold" />
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="Real-time attendance metrics, active shifts, and pending approvals."
-            android:textAppearance="?attr/textAppearanceBodySmall"
-            android:textColor="?android:attr/textColorSecondary" />
-
         <!-- 2x2 Key Metric Grid -->
         <LinearLayout
             android:layout_width="match_parent"
@@ -222,14 +214,6 @@
                     android:textAppearance="?attr/textAppearanceTitleMedium"
                     android:textStyle="bold" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="Generate dynamic rotating QR sessions for office entry or exit kiosk display."
-                    android:textAppearance="?attr/textAppearanceBodySmall"
-                    android:textColor="?android:attr/textColorSecondary" />
-
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -332,14 +316,14 @@
             <ImageView
                 android:layout_width="22dp"
                 android:layout_height="22dp"
-                android:contentDescription="Student Welfare Foundation"
+                android:contentDescription="Student Welfare Association"
                 android:src="@drawable/ic_samiti_logo" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
-                android:text="Student Welfare Foundation • Digital Team"
+                android:text="Student Welfare Association • Digital Team"
                 android:textAppearance="?attr/textAppearanceLabelMedium"
                 android:textColor="@color/brand_navy"
                 android:textStyle="bold" />

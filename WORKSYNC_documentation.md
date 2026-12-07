@@ -1,5 +1,5 @@
 # WorkSync — Executive Overview & User Guide
-**Organization:** Student Welfare Foundation (Vidyarthi Sahayyak Samiti) — Digital Team  
+**Organization:** Student Welfare Association (Vidyarthi Sahayyak Samiti) — Digital Team  
 **Primary Admin Accounts:** `coo@samiti.org`, `08shravanipatil@gmail.com`  
 **Platform:** Android (APK) + Google Firebase (Spark Free Plan)  
 **Firebase Project ID:** `worksync-429ab` | **Package Name:** `com.example.worksync`  
@@ -7,7 +7,7 @@
 ---
 
 ## 1. What WorkSync Is & How It Was Built
-WorkSync is a dedicated Android workforce, QR attendance, leave, and stipend payroll management app built for **Student Welfare Foundation's Digital Team students** and Admin leadership (`coo@samiti.org`, `08shravanipatil@gmail.com`). Every action saves directly to **Google Cloud Firestore** and syncs live across connected phones in real time.
+WorkSync is a dedicated Android workforce, QR attendance, leave, and stipend payroll management app built for **Student Welfare Association's Digital Team students** and Admin leadership (`coo@samiti.org`, `08shravanipatil@gmail.com`). Every action saves directly to **Google Cloud Firestore** and syncs live across connected phones in real time.
 
 ### Complete Technology Stack
 | Layer | Exact Technology / Library Used | Purpose |
