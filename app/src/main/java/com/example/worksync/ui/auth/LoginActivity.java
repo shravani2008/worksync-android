@@ -108,7 +108,7 @@ public class LoginActivity extends AppCompatActivity {
 
         binding.tvHelpSupport.setOnClickListener(v -> new AlertDialog.Builder(this)
                 .setTitle("Samiti Digital Team Support")
-                .setMessage("Authorized Admin accounts (coo@samiti.org & 08shravanipatil@gmail.com) and Digital Team students can sign in with Email & Password or Continue with Google.")
+                .setMessage("Authorized Mobile Admin (coo@samiti.org) and enrolled Digital Team students can sign in with Email & Password or Continue with Google.")
                 .setPositiveButton("OK", null)
                 .show());
     }

@@ -186,13 +186,23 @@ public class AuthRepository {
     }
 
     /**
-     * Checks whether the given email belongs to a pre-authorized Administrator account.
+     * Checks whether the given email belongs to an authorized Android Administrator account.
+     * Note: {@link Constants#SECONDARY_ADMIN_EMAIL} is Admin on the Web Portal & Firestore rules,
+     * and signs in as an enrolled Student on the Android mobile app.
      */
     public static boolean isAuthorizedAdminEmail(String email) {
         if (email == null) return false;
         String normalized = email.trim().toLowerCase();
-        return Constants.PRIMARY_ADMIN_EMAIL.equalsIgnoreCase(normalized)
-                || Constants.SECONDARY_ADMIN_EMAIL.equalsIgnoreCase(normalized);
+        return Constants.PRIMARY_ADMIN_EMAIL.equalsIgnoreCase(normalized);
+    }
+
+    /**
+     * Checks whether the given email belongs to the Web-only Admin account that operates as a Student on Android.
+     */
+    public static boolean isWebPortalAdminEmail(String email) {
+        if (email == null) return false;
+        String normalized = email.trim().toLowerCase();
+        return Constants.SECONDARY_ADMIN_EMAIL.equalsIgnoreCase(normalized);
     }
 
     public void verifyAndProvisionUser(@NonNull FirebaseUser firebaseUser, @NonNull AuthCallback callback) {
@@ -216,11 +226,13 @@ public class AuthRepository {
         final String cleanPreferredName = (preferredDisplayName != null && !preferredDisplayName.trim().isEmpty())
                 ? preferredDisplayName.trim() : null;
 
-        // Only the designated administrator emails (coo@samiti.org, 08shravanipatil@gmail.com) are authorized for ADMIN privileges.
+        // On Android, coo@samiti.org is authorized for ADMIN privileges; 08shravanipatil@gmail.com signs in as a Student.
         if (isAuthorizedAdminEmail(normalizedEmail)) {
             provisionOrRefreshAdminUser(firebaseUser, normalizedEmail, cleanPreferredName, callback);
             return;
         }
+
+        final boolean isDualWebAdminStudent = isWebPortalAdminEmail(normalizedEmail);
 
         firestore.collection(Constants.COLLECTION_USERS).document(uid).get()
                 .addOnSuccessListener(documentSnapshot -> {
@@ -228,14 +240,19 @@ public class AuthRepository {
                         User user = documentSnapshot.toObject(User.class);
                         if (user != null) {
                             user.setUid(uid);
-                            // Hard block: never honor stale ADMIN / SUPER_ADMIN records for unauthorized emails
-                            if (user.isAdmin()) {
+                            // Hard block: never honor stale ADMIN / SUPER_ADMIN records for unauthorized emails,
+                            // except the Web-Admin account that operates as a Student on the mobile app.
+                            if (user.isAdmin() && !isDualWebAdminStudent) {
                                 rejectUnauthorized(firebaseUser, deleteAuthIfDenied,
-                                        "Access Denied: Administrator access is strictly restricted to " +
-                                        Constants.PRIMARY_ADMIN_EMAIL + " and " + Constants.SECONDARY_ADMIN_EMAIL +
+                                        "Access Denied: Mobile Administrator access is strictly restricted to " +
+                                        Constants.PRIMARY_ADMIN_EMAIL +
                                         ". Admin privileges for '" + normalizedEmail + "' have been revoked.",
                                         callback);
                                 return;
+                            }
+                            if (isDualWebAdminStudent) {
+                                // Enforce Student session role inside the Android app while preserving Web Admin access.
+                                user.setRole(UserRole.INTERN.name());
                             }
                             if (user.getEmail() == null || user.getEmail().isEmpty()) {
                                 user.setEmail(normalizedEmail);
@@ -284,6 +301,9 @@ public class AuthRepository {
                                         }
                                         firestore.collection(Constants.COLLECTION_USERS).document(uid).update(updates);
 
+                                        if (isDualWebAdminStudent) {
+                                            user.setRole(UserRole.INTERN.name());
+                                        }
                                         preferenceManager.saveUserSession(user);
                                         callback.onSuccess(user);
                                     })
@@ -307,7 +327,7 @@ public class AuthRepository {
                                     boolean deleteAuthIfDenied,
                                     @NonNull String errorMessage,
                                     @NonNull AuthCallback callback) {
-        if (deleteAuthIfDenied) {
+        if (deleteAuthIfDenied && !isWebPortalAdminEmail(firebaseUser.getEmail())) {
             try {
                 firebaseUser.delete()
                         .addOnCompleteListener(task -> {
@@ -417,6 +437,9 @@ public class AuthRepository {
                     User user = documentSnapshot.toObject(User.class);
                     if (user != null) {
                         user.setUid(firebaseUser.getUid());
+                        if (isWebPortalAdminEmail(firebaseUser.getEmail())) {
+                            user.setRole(UserRole.INTERN.name());
+                        }
                         preferenceManager.saveUserSession(user);
                         callback.onSuccess(user);
                     } else {

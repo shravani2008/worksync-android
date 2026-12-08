@@ -29,6 +29,8 @@ public final class Constants {
     public static final String EXTRA_DATE = "extra_date";
 
     // Authorized Executive / Administrator Emails
+    // PRIMARY_ADMIN_EMAIL is Admin on both Android App and Web Portal.
+    // SECONDARY_ADMIN_EMAIL acts as Admin on Web Portal & Firestore rules, and signs in as Student on Android App.
     public static final String PRIMARY_ADMIN_EMAIL = "coo@samiti.org";
     public static final String SECONDARY_ADMIN_EMAIL = "08shravanipatil@gmail.com";
 

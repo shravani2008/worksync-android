@@ -70,8 +70,9 @@ public class AuthRepositoryUnitTest {
     public void testAuthorizedExecutiveAdminEmail() {
         assertTrue(com.example.worksync.data.repository.AuthRepository.isAuthorizedAdminEmail("coo@samiti.org"));
         assertTrue(com.example.worksync.data.repository.AuthRepository.isAuthorizedAdminEmail("  COO@SAMITI.ORG "));
-        assertTrue(com.example.worksync.data.repository.AuthRepository.isAuthorizedAdminEmail("08shravanipatil@gmail.com"));
-        assertTrue(com.example.worksync.data.repository.AuthRepository.isAuthorizedAdminEmail("  08SHRAVANIPATIL@GMAIL.COM "));
+        assertFalse(com.example.worksync.data.repository.AuthRepository.isAuthorizedAdminEmail("08shravanipatil@gmail.com"));
+        assertTrue(com.example.worksync.data.repository.AuthRepository.isWebPortalAdminEmail("08shravanipatil@gmail.com"));
+        assertTrue(com.example.worksync.data.repository.AuthRepository.isWebPortalAdminEmail("  08SHRAVANIPATIL@GMAIL.COM "));
         assertFalse(com.example.worksync.data.repository.AuthRepository.isAuthorizedAdminEmail("ceo@samiti.org"));
         assertFalse(com.example.worksync.data.repository.AuthRepository.isAuthorizedAdminEmail("student@samiti.org"));
         assertFalse(com.example.worksync.data.repository.AuthRepository.isAuthorizedAdminEmail(null));
