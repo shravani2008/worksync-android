@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Hallmark Cobalt + Executive Graphite Dark Palette (Synced with Workplace 360 Web) -->
+    <color name="brand_navy">#4B7BF5</color>
+    <color name="brand_navy_dark">#3662DB</color>
+    <color name="brand_navy_container">#1E2E52</color>
+    <color name="brand_graphite">#0C101B</color>
+    <color name="brand_graphite_2">#182034</color>
+    <color name="brand_teal">#2DD4BF</color>
+    <color name="brand_teal_container">#133738</color>
+
+    <color name="surface_bg">#111623</color>
+    <color name="surface_card">#151A28</color>
+    <color name="surface_subtle">#1C2336</color>
+    <color name="outline_subtle">#273147</color>
+    <color name="outline_strong">#4C5978</color>
+
+    <!-- Dark Ink & Contrast -->
+    <color name="text_primary">#EBEEF7</color>
+    <color name="text_secondary">#B8C2D9</color>
+    <color name="text_muted">#8D9AB5</color>
+
+    <!-- Semantic Status Colors -->
+    <color name="status_amber_dark">#F59E0B</color>
+    <color name="status_green_dark">#4ADE80</color>
+    <color name="status_red_dark">#F87171</color>
+
+    <color name="purple_200">#FF93C5FD</color>
+    <color name="purple_500">#FF4B7BF5</color>
+    <color name="purple_700">#FF3662DB</color>
+    <color name="teal_200">#FF5EEAD4</color>
+    <color name="teal_700">#FF2DD4BF</color>
+    <color name="black">#FFEBEEF7</color>
+    <color name="white">#FFFFFFFF</color>
+</resources>

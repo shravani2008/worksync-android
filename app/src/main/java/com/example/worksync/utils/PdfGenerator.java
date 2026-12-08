@@ -49,15 +49,15 @@ public final class PdfGenerator {
         Paint paint = new Paint();
         paint.setAntiAlias(true);
 
-        // Header Background
-        paint.setColor(Color.parseColor("#1E3A8A")); // Deep blue
+        // Header Background (Executive Graphite)
+        paint.setColor(Color.parseColor("#1A2132"));
         canvas.drawRect(0, 0, 595, 92, paint);
 
         // Header Title
         paint.setColor(Color.WHITE);
         paint.setTextSize(20f);
         paint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
-        canvas.drawText("WORKSYNC PAYSLIP", 40, 44, paint);
+        canvas.drawText("WORKPLACE 360 PAYSLIP", 40, 44, paint);
 
         // Header Subtitle
         paint.setTextSize(11f);
@@ -340,15 +340,15 @@ public final class PdfGenerator {
         Paint paint = new Paint();
         paint.setAntiAlias(true);
 
-        // Header Background
-        paint.setColor(Color.parseColor("#1E3A8A"));
+        // Header Background (Executive Graphite)
+        paint.setColor(Color.parseColor("#1A2132"));
         canvas.drawRect(0, 0, 595, 80, paint);
 
         // Header Title
         paint.setColor(Color.WHITE);
         paint.setTextSize(20f);
         paint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
-        canvas.drawText("WORKSYNC ATTENDANCE REPORT", 30, 45, paint);
+        canvas.drawText("WORKPLACE 360 ATTENDANCE REPORT", 30, 45, paint);
 
         paint.setTextSize(11f);
         paint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.NORMAL));
@@ -383,7 +383,7 @@ public final class PdfGenerator {
                 paint.setColor(Color.parseColor("#9CA3AF"));
                 paint.setTextSize(9f);
                 paint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.ITALIC));
-                canvas.drawText("WorkSync Automated Workforce Compliance Log — Page " + pageNumber, 30, 810, paint);
+                canvas.drawText("Workplace 360 Automated Workforce Compliance Log — Page " + pageNumber, 30, 810, paint);
                 document.finishPage(page);
 
                 pageNumber++;
@@ -474,13 +474,13 @@ public final class PdfGenerator {
         Paint paint = new Paint();
         paint.setAntiAlias(true);
 
-        paint.setColor(Color.parseColor("#1E3A8A"));
+        paint.setColor(Color.parseColor("#1A2132"));
         canvas.drawRect(0, 0, 842, 78, paint);
 
         paint.setColor(Color.WHITE);
         paint.setTextSize(19f);
         paint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
-        canvas.drawText("MONTHLY STIPEND PAYROLL STATEMENT", 32, 38, paint);
+        canvas.drawText("WORKPLACE 360 PAYROLL STATEMENT", 32, 38, paint);
 
         paint.setTextSize(11f);
         paint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.NORMAL));
@@ -513,7 +513,7 @@ public final class PdfGenerator {
                 paint.setColor(Color.parseColor("#64748B"));
                 paint.setTextSize(9f);
                 paint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.ITALIC));
-                canvas.drawText("Student Welfare Association • WorkSync Digital Team Stipend Statement — Page " + pageNumber, 32, 570, paint);
+                canvas.drawText("Student Welfare Association • Workplace 360 Digital Team Stipend Statement — Page " + pageNumber, 32, 570, paint);
                 document.finishPage(page);
 
                 pageNumber++;

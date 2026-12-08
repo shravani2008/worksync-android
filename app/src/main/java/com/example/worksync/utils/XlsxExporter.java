@@ -74,7 +74,7 @@ public final class XlsxExporter {
         List<List<Object>> rows = new ArrayList<>();
         for (AttendanceRecord r : records) {
             double hrs = r.getTotalHours();
-            double rate = r.getApplicableHourlyRate() > 0 ? r.getApplicableHourlyRate() : Constants.DEFAULT_HOURLY_RATE;
+            double rate = r.getApplicableHourlyRate() > 0 ? r.getApplicableHourlyRate() : 0.0;
             double dailyPay = roundTwo(hrs * rate);
             rows.add(Arrays.asList(
                     nonNull(r.getAttendanceId()),
@@ -96,7 +96,7 @@ public final class XlsxExporter {
             ));
         }
 
-        String title = "Student Welfare Association • WorkSync Attendance Report (" + periodTitle + ")";
+        String title = "Student Welfare Association • Workplace 360 Attendance Report (" + periodTitle + ")";
         WorkbookResult result = buildFormattedXlsx(
                 "Attendance Log", title, headers, rows, new HashSet<>(Arrays.asList(7, 8, 10, 11)), null);
 
@@ -198,7 +198,7 @@ public final class XlsxExporter {
                 ""
         );
 
-        String title = "Student Welfare Association • Monthly Stipend Payroll Statement (" + periodTitle + ")";
+        String title = "Student Welfare Association • Workplace 360 Monthly Stipend Payroll Statement (" + periodTitle + ")";
         WorkbookResult result = buildFormattedXlsx(
                 "Payroll Statement",
                 title,

@@ -15,9 +15,9 @@
             android:id="@+id/toolbarIntern"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            android:background="@color/brand_navy"
-            app:subtitleTextColor="#E2E8F0"
-            app:title="WorkSync"
+            android:background="@color/brand_graphite"
+            app:subtitleTextColor="#CBD5E1"
+            app:title="Workplace 360"
             app:titleTextAppearance="?attr/textAppearanceTitleMedium"
             app:titleTextColor="@color/white" />
 

@@ -24,10 +24,10 @@
                 android:id="@+id/toolbarAdmin"
                 android:layout_width="match_parent"
                 android:layout_height="?attr/actionBarSize"
-                android:background="@color/brand_navy"
+                android:background="@color/brand_graphite"
                 app:navigationIcon="?attr/homeAsUpIndicator"
                 app:navigationIconTint="@color/white"
-                app:title="WorkSync Admin"
+                app:title="Workplace 360 Executive Portal"
                 app:titleTextAppearance="?attr/textAppearanceTitleMedium"
                 app:titleTextColor="@color/white" />
 

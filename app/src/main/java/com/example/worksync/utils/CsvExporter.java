@@ -40,7 +40,7 @@ public final class CsvExporter {
 
             for (AttendanceRecord r : records) {
                 double hrs = r.getTotalHours();
-                double rate = r.getApplicableHourlyRate() > 0 ? r.getApplicableHourlyRate() : Constants.DEFAULT_HOURLY_RATE;
+                double rate = r.getApplicableHourlyRate() > 0 ? r.getApplicableHourlyRate() : 0.0;
                 double dailyPay = hrs * rate;
                 writer.append(escape(r.getAttendanceId())).append(",")
                         .append(escape(r.getInternId())).append(",")

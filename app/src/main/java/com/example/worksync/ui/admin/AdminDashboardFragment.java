@@ -2,6 +2,8 @@ package com.example.worksync.ui.admin;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -10,6 +12,7 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import com.example.worksync.data.model.AttendanceRecord;
 import com.example.worksync.data.model.LeaveStatus;
+import com.example.worksync.data.model.PayrollRecord;
 import com.example.worksync.data.model.QRSessionAction;
 import com.example.worksync.databinding.FragmentAdminDashboardBinding;
 import com.example.worksync.ui.admin.payroll.PayrollManagementActivity;
@@ -26,6 +29,18 @@ public class AdminDashboardFragment extends Fragment {
     private FragmentAdminDashboardBinding binding;
     private FirebaseFirestore db;
     private final java.util.List<com.google.firebase.firestore.ListenerRegistration> dashboardListeners = new java.util.ArrayList<>();
+    private final Handler istClockHandler = new Handler(Looper.getMainLooper());
+    private final Runnable istClockTick = new Runnable() {
+        @Override
+        public void run() {
+            if (binding != null) {
+                DateTimeUtils.IstClockDisplay ist = DateTimeUtils.formatIstLiveClock(java.time.Instant.now());
+                binding.tvAdminIstDate.setText(ist.shortDateLabel);
+                binding.tvAdminIstTime.setText(ist.timeLabel);
+                istClockHandler.postDelayed(this, 1000L);
+            }
+        }
+    };
 
     @Nullable
     @Override
@@ -46,6 +61,14 @@ public class AdminDashboardFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
+        istClockHandler.removeCallbacks(istClockTick);
+        istClockHandler.post(istClockTick);
+    }
+
+    @Override
+    public void onPause() {
+        super.onPause();
+        istClockHandler.removeCallbacks(istClockTick);
     }
 
     private void setupActionButtons() {
@@ -92,6 +115,9 @@ public class AdminDashboardFragment extends Fragment {
                 ((AdminMainActivity) getActivity()).loadFragment(LiveAttendanceFragment.newInstance(true), "Attendance History");
             }
         });
+
+        binding.cardMonthStipend.setOnClickListener(v ->
+                startActivity(new Intent(requireContext(), PayrollManagementActivity.class)));
     }
 
     private void attachRealtimeDashboardListeners() {
@@ -143,6 +169,20 @@ public class AdminDashboardFragment extends Fragment {
                     }
                     binding.tvStatTotalHours.setText(String.format(Locale.ENGLISH, "%.1fh", totalHours));
                 }));
+
+        // 5. Live Monthly Stipend Total & Statement Count
+        dashboardListeners.add(db.collection(Constants.COLLECTION_PAYROLL)
+                .whereEqualTo("year", currentYm.getYear())
+                .whereEqualTo("month", currentYm.getMonthValue())
+                .addSnapshotListener((snapshots, e) -> {
+                    if (binding == null || snapshots == null) return;
+                    double totalStipend = 0.0;
+                    for (PayrollRecord pr : snapshots.toObjects(PayrollRecord.class)) {
+                        totalStipend += pr.getFinalPayableAmount();
+                    }
+                    binding.tvStatMonthStipend.setText(String.format(Locale.ENGLISH, "₹ %.0f", totalStipend));
+                    binding.tvStatMonthStipendCount.setText(snapshots.size() + " statement(s)");
+                }));
     }
 
     private void detachDashboardListeners() {
@@ -155,6 +195,7 @@ public class AdminDashboardFragment extends Fragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        istClockHandler.removeCallbacks(istClockTick);
         detachDashboardListeners();
         binding = null;
     }

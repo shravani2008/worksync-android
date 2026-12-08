@@ -18,9 +18,12 @@ public class WorkSyncApp extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
-        // Enforce consistent high-contrast Light theme regardless of OS Dark Mode
+        // Apply persisted Light / Dark theme preference (defaults to Crisp Light)
+        boolean darkMode = new com.example.worksync.utils.PreferenceManager(this).isDarkMode();
         androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(
-                androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO);
+                darkMode
+                        ? androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES
+                        : androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO);
         createNotificationChannels();
         initFirebaseAppCheck();
     }

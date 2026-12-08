@@ -60,5 +60,19 @@ public class DateTimeUtilsTest {
         String formattedDate = DateTimeUtils.formatDateString(utcTime);
         assertEquals("2023-11-15", formattedDate);
     }
+
+    @Test
+    public void testIstLiveClockFormatting() {
+        java.time.Instant utcInstant = java.time.Instant.parse("2026-12-07T11:00:25Z");
+        DateTimeUtils.IstClockDisplay clock = DateTimeUtils.formatIstLiveClock(utcInstant);
+        assertEquals("Monday, 07 December 2026", clock.dateLabel);
+        assertEquals("07 Dec 2026", clock.shortDateLabel);
+        assertEquals("04:30:25 PM IST", clock.timeLabel);
+
+        java.time.Instant istMidnight = java.time.Instant.parse("2026-12-07T18:30:05Z");
+        DateTimeUtils.IstClockDisplay midnightClock = DateTimeUtils.formatIstLiveClock(istMidnight);
+        assertEquals("Tuesday, 08 December 2026", midnightClock.dateLabel);
+        assertEquals("12:00:05 AM IST", midnightClock.timeLabel);
+    }
 }
 

@@ -2,8 +2,12 @@ package com.example.worksync.ui.admin.reports;
 
 import android.os.Bundle;
 import android.view.View;
+import android.widget.LinearLayout;
+import android.widget.ProgressBar;
+import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import com.example.worksync.R;
 import com.example.worksync.data.model.AttendanceRecord;
 import com.example.worksync.data.model.PayrollRecord;
@@ -75,6 +79,7 @@ public class ReportsActivity extends AppCompatActivity {
         binding.tvReportSummaryRecords.setText("Checking available records...");
 
         if (isAttendance) {
+            binding.cardDeptHoursChart.setVisibility(View.GONE);
             String startMonth = currentYm.atDay(1).toString();
             String endMonth = currentYm.atEndOfMonth().toString();
 
@@ -93,11 +98,79 @@ public class ReportsActivity extends AppCompatActivity {
                     .whereEqualTo("month", currentYm.getMonthValue())
                     .get()
                     .addOnSuccessListener(snapshots -> {
-                        int count = snapshots != null ? snapshots.size() : 0;
-                        binding.tvReportSummaryRecords.setText(count + " monthly payroll statement(s) available for export.");
+                        List<PayrollRecord> list = snapshots != null
+                                ? snapshots.toObjects(PayrollRecord.class)
+                                : Collections.emptyList();
+                        binding.tvReportSummaryRecords.setText(list.size() + " monthly payroll statement(s) available for export.");
+                        renderDepartmentHoursBreakdown(list);
                     })
-                    .addOnFailureListener(e -> binding.tvReportSummaryRecords.setText("Error loading count: " + e.getMessage()));
+                    .addOnFailureListener(e -> {
+                        binding.cardDeptHoursChart.setVisibility(View.GONE);
+                        binding.tvReportSummaryRecords.setText("Error loading count: " + e.getMessage());
+                    });
         }
+    }
+
+    private void renderDepartmentHoursBreakdown(List<PayrollRecord> records) {
+        binding.containerDeptHoursBars.removeAllViews();
+        if (records == null || records.isEmpty()) {
+            binding.cardDeptHoursChart.setVisibility(View.GONE);
+            return;
+        }
+        java.util.Map<String, Double> hoursByDept = new java.util.HashMap<>();
+        double maxHours = 1.0;
+        for (PayrollRecord r : records) {
+            String dept = r.getDepartmentName() != null && !r.getDepartmentName().trim().isEmpty()
+                    ? r.getDepartmentName().trim() : "Digital Team";
+            double next = (hoursByDept.containsKey(dept) ? hoursByDept.get(dept) : 0.0) + r.getTotalWorkingHours();
+            hoursByDept.put(dept, next);
+            if (next > maxHours) maxHours = next;
+        }
+        java.util.List<java.util.Map.Entry<String, Double>> entries = new java.util.ArrayList<>(hoursByDept.entrySet());
+        entries.sort((a, b) -> Double.compare(b.getValue(), a.getValue()));
+
+        for (java.util.Map.Entry<String, Double> entry : entries) {
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.VERTICAL);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            lp.bottomMargin = 14;
+            row.setLayoutParams(lp);
+
+            LinearLayout labelRow = new LinearLayout(this);
+            labelRow.setOrientation(LinearLayout.HORIZONTAL);
+            TextView tvDept = new TextView(this);
+            tvDept.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+            tvDept.setText(entry.getKey());
+            tvDept.setTextColor(ContextCompat.getColor(this, R.color.text_primary));
+            tvDept.setTextSize(13f);
+
+            TextView tvHrs = new TextView(this);
+            tvHrs.setText(String.format(Locale.ENGLISH, "%.1fh", entry.getValue()));
+            tvHrs.setTextColor(ContextCompat.getColor(this, R.color.brand_navy));
+            tvHrs.setTextSize(13f);
+            tvHrs.setTypeface(android.graphics.Typeface.MONOSPACE, android.graphics.Typeface.BOLD);
+
+            labelRow.addView(tvDept);
+            labelRow.addView(tvHrs);
+            row.addView(labelRow);
+
+            ProgressBar bar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+            LinearLayout.LayoutParams barLp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, 14);
+            barLp.topMargin = 4;
+            bar.setLayoutParams(barLp);
+            bar.setMax(100);
+            bar.setProgress((int) Math.round((entry.getValue() / maxHours) * 100.0));
+            bar.setProgressTintList(android.content.res.ColorStateList.valueOf(
+                    ContextCompat.getColor(this, R.color.brand_navy)));
+            bar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(
+                    ContextCompat.getColor(this, R.color.surface_subtle)));
+            row.addView(bar);
+
+            binding.containerDeptHoursBars.addView(row);
+        }
+        binding.cardDeptHoursChart.setVisibility(View.VISIBLE);
     }
 
     private enum ExportFormat { XLSX, PDF, CSV }

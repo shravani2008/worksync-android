@@ -193,8 +193,7 @@ public class PayrollRepository {
                                                             }
 
                                                             double grossEarnings = PayrollCalculator.calculateHistoricalEarnings(monthRecords);
-                                                            double fallbackRate = intern.getHourlyRate() > 0 ? intern.getHourlyRate() : Constants.DEFAULT_HOURLY_RATE;
-                                                            double effectiveRate = PayrollCalculator.calculateEffectiveHourlyRate(grossEarnings, totalHours, fallbackRate);
+                                                            double effectiveRate = PayrollCalculator.calculateEffectiveHourlyRate(grossEarnings, totalHours);
                                                             String rateBreakdown = PayrollCalculator.buildRateBreakdown(monthRecords);
                                                             double adjustments = existing != null ? existing.getAdjustments() : 0.0;
                                                             double netPayable = PayrollCalculator.calculateFinalPayable(grossEarnings, adjustments);

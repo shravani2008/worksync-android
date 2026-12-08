@@ -13,6 +13,7 @@ import com.example.worksync.R;
 import com.example.worksync.databinding.ActivityInternMainBinding;
 import com.example.worksync.ui.auth.LoginActivity;
 import com.example.worksync.utils.PreferenceManager;
+import com.example.worksync.utils.ThemeHelper;
 import com.example.worksync.utils.WindowInsetsHelper;
 import com.google.firebase.auth.FirebaseAuth;
 
@@ -41,7 +42,7 @@ public class InternMainActivity extends AppCompatActivity {
         setSupportActionBar(binding.toolbarIntern);
         if (getSupportActionBar() != null) {
             String name = preferenceManager.getDisplayName();
-            getSupportActionBar().setTitle("WorkSync");
+            getSupportActionBar().setTitle("Workplace 360");
             getSupportActionBar().setSubtitle(name != null ? name : "Student Workspace");
         }
 
@@ -213,6 +214,17 @@ public class InternMainActivity extends AppCompatActivity {
 
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
+        MenuItem themeItem = menu.add(Menu.NONE, 102, Menu.NONE,
+                ThemeHelper.getToggleButtonLabel(preferenceManager));
+        android.graphics.drawable.Drawable themeIcon =
+                androidx.core.content.ContextCompat.getDrawable(this, R.drawable.ic_theme_mode);
+        if (themeIcon != null) {
+            themeIcon = themeIcon.mutate();
+            themeIcon.setTint(android.graphics.Color.WHITE);
+            themeItem.setIcon(themeIcon);
+        }
+        themeItem.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
+
         MenuItem signOutItem = menu.add(Menu.NONE, 101, Menu.NONE, "Sign Out");
         android.graphics.drawable.Drawable icon = androidx.core.content.ContextCompat.getDrawable(this, R.drawable.ic_logout);
         if (icon != null) {
@@ -226,6 +238,11 @@ public class InternMainActivity extends AppCompatActivity {
 
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (item.getItemId() == 102) {
+            ThemeHelper.toggleDarkMode(preferenceManager);
+            invalidateOptionsMenu();
+            return true;
+        }
         if (item.getItemId() == 101) {
             confirmSignOut();
             return true;
@@ -254,7 +271,7 @@ public class InternMainActivity extends AppCompatActivity {
     private void confirmSignOut() {
         new AlertDialog.Builder(this)
                 .setTitle("Sign Out")
-                .setMessage("Are you sure you want to sign out of WorkSync?")
+                .setMessage("Are you sure you want to sign out of Workplace 360?")
                 .setPositiveButton("Sign Out", (dialog, which) -> {
                     FirebaseAuth.getInstance().signOut();
                     preferenceManager.clearSession();

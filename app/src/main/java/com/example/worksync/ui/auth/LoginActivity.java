@@ -1,10 +1,14 @@
 package com.example.worksync.ui.auth;
 
+import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.CancellationSignal;
+import android.text.method.HideReturnsTransformationMethod;
+import android.text.method.PasswordTransformationMethod;
 import android.util.Log;
 import android.util.Patterns;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import androidx.annotation.NonNull;
@@ -28,6 +32,8 @@ import com.example.worksync.data.repository.AuthRepository;
 import com.example.worksync.databinding.ActivityLoginBinding;
 import com.example.worksync.ui.admin.AdminMainActivity;
 import com.example.worksync.ui.intern.InternMainActivity;
+import com.example.worksync.utils.PreferenceManager;
+import com.example.worksync.utils.ThemeHelper;
 import com.example.worksync.utils.WindowInsetsHelper;
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption;
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
@@ -40,6 +46,7 @@ public class LoginActivity extends AppCompatActivity {
     private ActivityLoginBinding binding;
     private AuthViewModel authViewModel;
     private CredentialManager credentialManager;
+    private PreferenceManager preferenceManager;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -50,12 +57,43 @@ public class LoginActivity extends AppCompatActivity {
 
         authViewModel = new ViewModelProvider(this).get(AuthViewModel.class);
         credentialManager = CredentialManager.create(this);
+        preferenceManager = new PreferenceManager(this);
 
         initViews();
         observeViewModel();
     }
 
+    @SuppressLint("ClickableViewAccessibility")
     private void initViews() {
+        binding.btnToggleLoginTheme.setText(ThemeHelper.getToggleButtonLabel(preferenceManager));
+        binding.btnToggleLoginTheme.setOnClickListener(v -> {
+            ThemeHelper.toggleDarkMode(preferenceManager);
+            binding.btnToggleLoginTheme.setText(ThemeHelper.getToggleButtonLabel(preferenceManager));
+        });
+
+        View endIconView = binding.tilPassword.findViewById(com.google.android.material.R.id.text_input_end_icon);
+        if (endIconView != null) {
+            endIconView.setOnTouchListener((v, event) -> {
+                int action = event.getActionMasked();
+                int selectionStart = binding.etPassword.getSelectionStart();
+                int selectionEnd = binding.etPassword.getSelectionEnd();
+                if (action == MotionEvent.ACTION_DOWN) {
+                    binding.etPassword.setTransformationMethod(HideReturnsTransformationMethod.getInstance());
+                    if (selectionStart >= 0 && selectionEnd >= 0) {
+                        binding.etPassword.setSelection(selectionStart, selectionEnd);
+                    }
+                    return true;
+                } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+                    binding.etPassword.setTransformationMethod(PasswordTransformationMethod.getInstance());
+                    if (selectionStart >= 0 && selectionEnd >= 0) {
+                        binding.etPassword.setSelection(selectionStart, selectionEnd);
+                    }
+                    return true;
+                }
+                return false;
+            });
+        }
+
         binding.btnEmailSignIn.setOnClickListener(v -> attemptEmailPasswordSignIn());
         binding.etPassword.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId == EditorInfo.IME_ACTION_DONE) {

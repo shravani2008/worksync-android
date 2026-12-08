@@ -2,6 +2,7 @@ package com.example.worksync.ui.admin;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.TextView;
@@ -22,6 +23,7 @@ import com.example.worksync.ui.admin.reports.ReportsActivity;
 import com.example.worksync.ui.auth.LoginActivity;
 import com.example.worksync.utils.Constants;
 import com.example.worksync.utils.PreferenceManager;
+import com.example.worksync.utils.ThemeHelper;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.navigation.NavigationView;
 import com.google.firebase.auth.FirebaseAuth;
@@ -212,7 +214,7 @@ public class AdminMainActivity extends AppCompatActivity implements NavigationVi
 
         new AlertDialog.Builder(this)
                 .setTitle("Student Welfare Association • Settings")
-                .setMessage("WorkSync Digital Team Portal v1.0\n" +
+                .setMessage("Workplace 360 Digital Team Portal v1.0\n" +
                         "Signed-in Admin: " + (signedInEmail != null ? signedInEmail : "Not verified") + "\n\n" +
                         "Security & System Status:\n" +
                         "• App Check: ACTIVE\n" +
@@ -303,10 +305,35 @@ public class AdminMainActivity extends AppCompatActivity implements NavigationVi
                 .commit();
     }
 
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        MenuItem themeItem = menu.add(Menu.NONE, 901, Menu.NONE,
+                ThemeHelper.getToggleButtonLabel(preferenceManager));
+        android.graphics.drawable.Drawable themeIcon =
+                androidx.core.content.ContextCompat.getDrawable(this, R.drawable.ic_theme_mode);
+        if (themeIcon != null) {
+            themeIcon = themeIcon.mutate();
+            themeIcon.setTint(android.graphics.Color.WHITE);
+            themeItem.setIcon(themeIcon);
+        }
+        themeItem.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
+        return true;
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (item.getItemId() == 901) {
+            ThemeHelper.toggleDarkMode(preferenceManager);
+            invalidateOptionsMenu();
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
+    }
+
     private void confirmSignOut() {
         new AlertDialog.Builder(this)
                 .setTitle("Sign Out")
-                .setMessage("Are you sure you want to sign out of the Administrator Portal?")
+                .setMessage("Are you sure you want to sign out of the Workplace 360 Admin Portal?")
                 .setPositiveButton("Sign Out", (dialog, which) -> {
                     FirebaseAuth.getInstance().signOut();
                     preferenceManager.clearSession();

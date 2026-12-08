@@ -110,12 +110,30 @@ public final class PayrollCalculator {
 
     /**
      * Computes effective weighted-average hourly rate across variable-rate attendance days.
+     * Zero-hour months return 0.0 so no fallback ₹70 rate is stamped on 0-hour records.
      */
-    public static double calculateEffectiveHourlyRate(double grossEarnings, double totalHours, double fallbackRate) {
+    public static double calculateEffectiveHourlyRate(double grossEarnings, double totalHours) {
         if (totalHours > 0 && grossEarnings > 0) {
             return roundToTwoDecimals(grossEarnings / totalHours);
         }
-        return fallbackRate > 0 ? roundToTwoDecimals(fallbackRate) : 70.0;
+        return 0.0;
+    }
+
+    public static double calculateEffectiveHourlyRate(double grossEarnings, double totalHours, double unusedFallbackRate) {
+        return calculateEffectiveHourlyRate(grossEarnings, totalHours);
+    }
+
+    /**
+     * Returns the effective hourly rate for display only when hours > 0; returns null on 0-hour rows.
+     */
+    public static Double getDisplayPayrollRate(com.example.worksync.data.model.PayrollRecord record) {
+        if (record == null || record.getTotalWorkingHours() <= 0) {
+            return null;
+        }
+        if (record.getGrossEarnings() > 0) {
+            return roundToTwoDecimals(record.getGrossEarnings() / record.getTotalWorkingHours());
+        }
+        return record.getHourlyRate() > 0 ? roundToTwoDecimals(record.getHourlyRate()) : null;
     }
 
     /**

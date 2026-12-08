@@ -12,7 +12,9 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
+import com.example.worksync.R;
 import com.example.worksync.data.model.PayrollRecord;
+import com.example.worksync.data.model.PayrollStatus;
 import com.example.worksync.databinding.ActivityPayrollManagementBinding;
 import com.example.worksync.ui.payroll.PayrollViewModel;
 import com.example.worksync.utils.DateTimeUtils;
@@ -34,6 +36,7 @@ public class PayrollManagementActivity extends AppCompatActivity implements Admi
     private YearMonth currentYm;
     private List<PayrollRecord> allPayrollRecords = new ArrayList<>();
     private String currentSearchQuery = "";
+    private String currentStatusFilter = "ALL";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -78,6 +81,34 @@ public class PayrollManagementActivity extends AppCompatActivity implements Admi
 
             @Override
             public void afterTextChanged(Editable s) {}
+        });
+
+        binding.chipGroupPayrollStatus.setOnCheckedStateChangeListener((group, checkedIds) -> {
+            if (checkedIds.contains(R.id.chipPayrollPending)) {
+                currentStatusFilter = "PENDING";
+            } else if (checkedIds.contains(R.id.chipPayrollApproved)) {
+                currentStatusFilter = "APPROVED";
+            } else if (checkedIds.contains(R.id.chipPayrollPaid)) {
+                currentStatusFilter = "PAID";
+            } else {
+                currentStatusFilter = "ALL";
+            }
+            applyPayrollFilter();
+        });
+
+        binding.btnResetPayrollFilters.setOnClickListener(v -> {
+            currentSearchQuery = "";
+            currentStatusFilter = "ALL";
+            binding.etSearchPayroll.setText("");
+            binding.chipPayrollAll.setChecked(true);
+            YearMonth istNow = YearMonth.now(DateTimeUtils.DEFAULT_ZONE);
+            if (!istNow.equals(currentYm)) {
+                currentYm = istNow;
+                updateMonthDisplay();
+                loadDataForCurrentMonth();
+            } else {
+                applyPayrollFilter();
+            }
         });
     }
 
@@ -191,6 +222,7 @@ public class PayrollManagementActivity extends AppCompatActivity implements Admi
     private void applyPayrollFilter() {
         if (allPayrollRecords == null || allPayrollRecords.isEmpty()) {
             adapter.submitList(null);
+            updateSummaryBanner(null);
             binding.rvAdminPayroll.setVisibility(View.GONE);
             binding.tvAdminPayrollEmpty.setText(
                     "No stipend slips calculated for this month yet.\nTap 'Calculate Monthly Stipend' above.");
@@ -198,25 +230,33 @@ public class PayrollManagementActivity extends AppCompatActivity implements Admi
             return;
         }
         String q = currentSearchQuery != null ? currentSearchQuery.toLowerCase(Locale.ENGLISH) : "";
-        List<PayrollRecord> filtered;
-        if (q.isEmpty()) {
-            filtered = allPayrollRecords;
-        } else {
-            filtered = new ArrayList<>();
-            for (PayrollRecord r : allPayrollRecords) {
-                if ((r.getInternName() != null && r.getInternName().toLowerCase(Locale.ENGLISH).contains(q))
-                        || (r.getInternId() != null && r.getInternId().toLowerCase(Locale.ENGLISH).contains(q))
-                        || (r.getDepartmentName() != null && r.getDepartmentName().toLowerCase(Locale.ENGLISH).contains(q))
-                        || (r.getPayrollStatus() != null && r.getPayrollStatus().toLowerCase(Locale.ENGLISH).contains(q))) {
-                    filtered.add(r);
-                }
+        List<PayrollRecord> filtered = new ArrayList<>();
+        for (PayrollRecord r : allPayrollRecords) {
+            PayrollStatus st = r.getStatus();
+            if ("PENDING".equals(currentStatusFilter)
+                    && st != PayrollStatus.PENDING_APPROVAL
+                    && st != PayrollStatus.PENDING_ADMIN_REVIEW
+                    && st != PayrollStatus.DRAFT
+                    && st != PayrollStatus.ADJUSTED) {
+                continue;
+            } else if ("APPROVED".equals(currentStatusFilter) && st != PayrollStatus.APPROVED) {
+                continue;
+            } else if ("PAID".equals(currentStatusFilter) && st != PayrollStatus.PAID) {
+                continue;
+            }
+            if (q.isEmpty()
+                    || (r.getInternName() != null && r.getInternName().toLowerCase(Locale.ENGLISH).contains(q))
+                    || (r.getInternId() != null && r.getInternId().toLowerCase(Locale.ENGLISH).contains(q))
+                    || (r.getDepartmentName() != null && r.getDepartmentName().toLowerCase(Locale.ENGLISH).contains(q))
+                    || (r.getPayrollStatus() != null && r.getPayrollStatus().toLowerCase(Locale.ENGLISH).contains(q))) {
+                filtered.add(r);
             }
         }
+        updateSummaryBanner(filtered);
         if (filtered.isEmpty()) {
             adapter.submitList(null);
             binding.rvAdminPayroll.setVisibility(View.GONE);
-            binding.tvAdminPayrollEmpty.setText(
-                    String.format(Locale.ENGLISH, "No matching interns found for \"%s\".", currentSearchQuery));
+            binding.tvAdminPayrollEmpty.setText("No matching interns found for the selected filters.");
             binding.tvAdminPayrollEmpty.setVisibility(View.VISIBLE);
         } else {
             binding.tvAdminPayrollEmpty.setVisibility(View.GONE);
@@ -228,16 +268,20 @@ public class PayrollManagementActivity extends AppCompatActivity implements Admi
     private void updateSummaryBanner(List<PayrollRecord> records) {
         if (records == null || records.isEmpty()) {
             binding.tvSummaryInternCount.setText("0");
+            binding.tvSummaryTotalHours.setText("0.0h");
             binding.tvSummaryTotalPayable.setText("₹ 0.00");
             return;
         }
 
+        double totalHours = 0.0;
         double totalPayable = 0.0;
         for (PayrollRecord r : records) {
+            totalHours += r.getTotalWorkingHours();
             totalPayable += r.getFinalPayableAmount();
         }
 
         binding.tvSummaryInternCount.setText(String.valueOf(records.size()));
+        binding.tvSummaryTotalHours.setText(String.format(Locale.ENGLISH, "%.1fh", totalHours));
         binding.tvSummaryTotalPayable.setText(String.format(Locale.ENGLISH, "₹ %.2f", totalPayable));
     }
 

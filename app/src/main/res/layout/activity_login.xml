@@ -17,37 +17,74 @@
             android:layout_height="wrap_content"
             android:padding="20dp">
 
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnToggleLoginTheme"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="38dp"
+                android:minWidth="0dp"
+                android:paddingHorizontal="12dp"
+                android:text="Dark"
+                android:textAppearance="?attr/textAppearanceLabelMedium"
+                android:textColor="@color/text_primary"
+                app:cornerRadius="10dp"
+                app:icon="@drawable/ic_theme_mode"
+                app:iconSize="16dp"
+                app:iconTint="@color/brand_navy"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:strokeColor="@color/outline_subtle" />
+
             <ImageView
                 android:id="@+id/ivLoginLogo"
-                android:layout_width="88dp"
-                android:layout_height="88dp"
-                android:layout_marginTop="16dp"
+                android:layout_width="76dp"
+                android:layout_height="76dp"
+                android:layout_marginTop="8dp"
                 android:contentDescription="Student Welfare Association Logo"
                 android:src="@drawable/ic_samiti_logo"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />
 
-            <TextView
+            <LinearLayout
                 android:id="@+id/tvLoginTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:letterSpacing="0.08"
-                android:text="WORKSYNC"
-                android:textAppearance="?attr/textAppearanceHeadlineMedium"
-                android:textColor="@color/brand_navy"
-                android:textStyle="bold"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/ivLoginLogo" />
+                app:layout_constraintTop_toBottomOf="@+id/ivLoginLogo">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Workplace"
+                    android:textAppearance="?attr/textAppearanceHeadlineMedium"
+                    android:textColor="@color/text_primary"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/bg_keycap_360"
+                    android:fontFamily="monospace"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="3dp"
+                    android:text="360"
+                    android:textColor="@color/white"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
 
             <TextView
                 android:id="@+id/tvLoginSubtitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:text="Digital Team Work &amp; Attendance"
+                android:layout_marginTop="4dp"
+                android:text="Student Welfare Association digital team portal"
                 android:textAppearance="?attr/textAppearanceBodyMedium"
                 android:textColor="@color/text_secondary"
                 app:layout_constraintEnd_toEndOf="parent"
@@ -137,7 +174,7 @@
                             android:textColor="@color/text_primary" />
                     </com.google.android.material.textfield.TextInputLayout>
 
-                    <!-- 3. Password -->
+                    <!-- 3. Password (Press-and-hold Eye to Reveal) -->
                     <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/tilPassword"
                         style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
@@ -149,9 +186,12 @@
                         app:boxCornerRadiusBottomStart="12dp"
                         app:boxCornerRadiusTopEnd="12dp"
                         app:boxCornerRadiusTopStart="12dp"
-                        app:endIconContentDescription="Show or hide password"
-                        app:endIconMode="password_toggle"
-                        app:endIconTint="@color/text_secondary">
+                        app:endIconContentDescription="Hold to reveal password"
+                        app:endIconDrawable="@drawable/ic_eye"
+                        app:endIconMode="custom"
+                        app:endIconTint="@color/text_secondary"
+                        app:helperText="Hold the eye icon to preview your password. Release to mask."
+                        app:helperTextTextColor="@color/text_muted">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/etPassword"

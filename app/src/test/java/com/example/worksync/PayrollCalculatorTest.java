@@ -193,7 +193,20 @@ public class PayrollCalculatorTest {
         // Total hours = 4 + 8 + 3 + 5 + 2 = 22h; Gross = 200 + 560 + 240 + 450 + 200 = 1650.00
         double gross = PayrollCalculator.calculateHistoricalEarnings(records);
         assertEquals(1650.00, gross, 0.001);
-        assertEquals(75.00, PayrollCalculator.calculateEffectiveHourlyRate(gross, 22.0, 70.0), 0.001);
+        assertEquals(75.00, PayrollCalculator.calculateEffectiveHourlyRate(gross, 22.0), 0.001);
+        assertEquals(0.0, PayrollCalculator.calculateEffectiveHourlyRate(0.0, 0.0), 0.001);
+
+        com.example.worksync.data.model.PayrollRecord zeroHours = new com.example.worksync.data.model.PayrollRecord();
+        zeroHours.setTotalWorkingHours(0.0);
+        zeroHours.setGrossEarnings(0.0);
+        zeroHours.setHourlyRate(70.0);
+        assertNull(PayrollCalculator.getDisplayPayrollRate(zeroHours));
+
+        com.example.worksync.data.model.PayrollRecord activeHours = new com.example.worksync.data.model.PayrollRecord();
+        activeHours.setTotalWorkingHours(22.0);
+        activeHours.setGrossEarnings(1650.0);
+        activeHours.setHourlyRate(70.0);
+        assertEquals(75.0, PayrollCalculator.getDisplayPayrollRate(activeHours), 0.001);
 
         String breakdown = PayrollCalculator.buildRateBreakdown(records);
         assertTrue(breakdown.contains("No Work Today ₹50/hr: 4.0h"));

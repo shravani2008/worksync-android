@@ -19,6 +19,7 @@ public class PreferenceManager {
     private static final String KEY_ROLE = "user_role";
     private static final String KEY_INTERN_ID = "user_intern_id";
     private static final String KEY_IS_LOGGED_IN = "is_logged_in";
+    private static final String KEY_THEME_DARK = "ui_theme_dark";
 
     private final SharedPreferences prefs;
 
@@ -67,7 +68,16 @@ public class PreferenceManager {
         return prefs.getString(KEY_INTERN_ID, null);
     }
 
+    public boolean isDarkMode() {
+        return prefs.getBoolean(KEY_THEME_DARK, false);
+    }
+
+    public void setDarkMode(boolean darkMode) {
+        prefs.edit().putBoolean(KEY_THEME_DARK, darkMode).apply();
+    }
+
     public void clearSession() {
-        prefs.edit().clear().apply();
+        boolean darkMode = isDarkMode();
+        prefs.edit().clear().putBoolean(KEY_THEME_DARK, darkMode).apply();
     }
 }

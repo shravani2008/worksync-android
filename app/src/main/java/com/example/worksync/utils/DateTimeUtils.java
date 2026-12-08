@@ -106,4 +106,29 @@ public final class DateTimeUtils {
         Instant instant = date.atStartOfDay(DEFAULT_ZONE).toInstant();
         return new Timestamp(instant.getEpochSecond(), instant.getNano());
     }
+
+    public static final class IstClockDisplay {
+        public final String dateLabel;
+        public final String shortDateLabel;
+        public final String timeLabel;
+
+        public IstClockDisplay(String dateLabel, String shortDateLabel, String timeLabel) {
+            this.dateLabel = dateLabel;
+            this.shortDateLabel = shortDateLabel;
+            this.timeLabel = timeLabel;
+        }
+    }
+
+    /**
+     * Formats an instant into Indian Standard Time (Asia/Kolkata) strings
+     * matching Website formatIstLiveClock.
+     */
+    public static IstClockDisplay formatIstLiveClock(Instant instant) {
+        Instant target = instant != null ? instant : Instant.now();
+        java.time.ZonedDateTime ist = target.atZone(DEFAULT_ZONE);
+        String dateLabel = ist.format(DateTimeFormatter.ofPattern("EEEE, dd MMMM yyyy", Locale.ENGLISH));
+        String shortDateLabel = ist.format(DateTimeFormatter.ofPattern("dd MMM yyyy", Locale.ENGLISH));
+        String timeLabel = ist.format(DateTimeFormatter.ofPattern("hh:mm:ss a", Locale.ENGLISH)).toUpperCase(Locale.ENGLISH) + " IST";
+        return new IstClockDisplay(dateLabel, shortDateLabel, timeLabel);
+    }
 }
