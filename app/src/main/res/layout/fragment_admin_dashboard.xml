@@ -333,13 +333,13 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnGenerateExitQR"
-                        style="@style/Widget.Material3.Button.TonalButton"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
                         android:layout_width="0dp"
                         android:layout_height="52dp"
                         android:layout_marginStart="6dp"
                         android:layout_weight="1"
                         android:text="Exit QR"
-                        app:cornerRadius="12dp"
+                        app:cornerRadius="9dp"
                         app:icon="@drawable/ic_qr_code" />
                 </LinearLayout>
 

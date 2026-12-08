@@ -41,17 +41,23 @@
 
     </androidx.coordinatorlayout.widget.CoordinatorLayout>
 
-    <!-- Side Navigation Drawer -->
+    <!-- Side Navigation Drawer (Full Dark Blue Graphite matching Website Sidebar) -->
     <com.google.android.material.navigation.NavigationView
         android:id="@+id/navigationViewAdmin"
         android:layout_width="wrap_content"
         android:layout_height="match_parent"
         android:layout_gravity="start"
-        android:background="@color/surface_card"
+        android:background="@color/brand_graphite"
         android:fitsSystemWindows="true"
+        android:theme="@style/ThemeOverlay.Worksync.DarkDrawer"
+        app:dividerInsetEnd="16dp"
+        app:dividerInsetStart="16dp"
         app:headerLayout="@layout/nav_header_admin"
-        app:itemIconTint="@color/brand_navy"
-        app:itemTextColor="@color/text_primary"
-        app:menu="@menu/menu_admin_drawer" />
+        app:itemIconTint="@color/drawer_item_tint"
+        app:itemShapeAppearanceOverlay="@null"
+        app:itemShapeFillColor="@color/drawer_item_bg"
+        app:itemTextColor="@color/drawer_item_tint"
+        app:menu="@menu/menu_admin_drawer"
+        app:subheaderColor="#8D9CB8" />
 
 </androidx.drawerlayout.widget.DrawerLayout>

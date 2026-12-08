@@ -9,7 +9,7 @@
         android:id="@+id/toolbarAudit"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
-        android:background="@color/brand_navy"
+        android:background="@color/brand_graphite"
         app:navigationIcon="?attr/homeAsUpIndicator"
         app:navigationIconTint="@android:color/white"
         app:title="Activity History (Audit Logs)"

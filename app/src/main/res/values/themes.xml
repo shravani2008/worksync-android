@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Workplace 360 DayNight Cobalt Theme supporting persisted Light & Dark toggle -->
+    <!-- Workplace 360 DayNight Cobalt Theme with Unified 3D Keycap Buttons (Web Parity) -->
     <style name="Theme.Worksync" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/brand_navy</item>
         <item name="colorOnPrimary">@color/white</item>
@@ -29,5 +29,42 @@
         <item name="android:textColorSecondary">@color/text_secondary</item>
         <item name="android:textColorHint">@color/text_muted</item>
         <item name="android:statusBarColor">@color/brand_graphite</item>
+
+        <!-- Unified 3D Cobalt & Keycap Buttons matching Website .ws-key -->
+        <item name="materialButtonStyle">@style/Widget.Worksync.KeyButton.Primary</item>
+        <item name="materialButtonOutlinedStyle">@style/Widget.Worksync.KeyButton.Secondary</item>
+    </style>
+
+    <style name="Widget.Worksync.KeyButton.Primary" parent="Widget.Material3.Button">
+        <item name="backgroundTint">@color/brand_navy</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="strokeColor">@color/brand_navy_dark</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="cornerRadius">9dp</item>
+        <item name="android:elevation">4dp</item>
+    </style>
+
+    <style name="Widget.Worksync.KeyButton.Secondary" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="backgroundTint">@color/surface_card</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="strokeColor">@color/outline_subtle</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="cornerRadius">9dp</item>
+        <item name="android:elevation">2dp</item>
+    </style>
+
+    <style name="Widget.Worksync.KeyButton.Tonal" parent="Widget.Material3.Button.TonalButton">
+        <item name="backgroundTint">@color/brand_navy_container</item>
+        <item name="android:textColor">@color/brand_navy_dark</item>
+        <item name="strokeColor">@color/outline_subtle</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="cornerRadius">9dp</item>
+        <item name="android:elevation">2dp</item>
+    </style>
+
+    <!-- Dark Blue Sidebar Navigation Subheader Style -->
+    <style name="ThemeOverlay.Worksync.DarkDrawer" parent="ThemeOverlay.Material3.Dark">
+        <item name="android:textColorSecondary">#8D9CB8</item>
+        <item name="colorOutlineVariant">#29334D</item>
     </style>
 </resources>
