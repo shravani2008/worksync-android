@@ -38,6 +38,22 @@ service cloud.firestore {
         (rate > 0 && rate <= internHourlyRate(internId));
     }
 
+    // Enforce Admin-locked rate & workType from the scanned Entry QR session so students cannot alter their rate
+    function matchesEntryQrRate(sessionId, rate, workType, internId) {
+      let qrPath = /databases/$(database)/documents/qr_sessions/$(sessionId);
+      return sessionId is string &&
+        sessionId != '' &&
+        exists(qrPath) &&
+        get(qrPath).data.get('action', '') == 'ENTRY' &&
+        (
+          (get(qrPath).data.get('applicableHourlyRate', 0) > 0 &&
+           rate == get(qrPath).data.get('applicableHourlyRate', 0) &&
+           workType == get(qrPath).data.get('workType', workType)) ||
+          (get(qrPath).data.get('applicableHourlyRate', 0) == 0 &&
+           isAllowedWorkRate(rate, internId))
+        );
+    }
+
     function myInternId() {
       return userExists()
         ? get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('internId', '')
@@ -144,8 +160,10 @@ service cloud.firestore {
          request.resource.data.get('status', '') == 'CHECKED_IN' &&
          request.resource.data.get('totalMinutes', -1) == 0 &&
          request.resource.data.get('isCorrected', false) != true &&
-         isAllowedWorkRate(
-           request.resource.data.get('applicableHourlyRate', 70.0),
+         matchesEntryQrRate(
+           request.resource.data.get('entryQrSessionId', ''),
+           request.resource.data.get('applicableHourlyRate', 0),
+           request.resource.data.get('workType', ''),
            request.resource.data.get('internId', '')
          ));
 

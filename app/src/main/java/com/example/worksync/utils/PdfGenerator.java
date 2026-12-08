@@ -311,22 +311,30 @@ public final class PdfGenerator {
             document.writeTo(fos);
             document.close();
 
-            // Open via FileProvider
-            Uri uri = FileProvider.getUriForFile(context, context.getPackageName() + ".fileprovider", file);
-            Intent viewIntent = new Intent(Intent.ACTION_VIEW);
-            viewIntent.setDataAndType(uri, "application/pdf");
-            viewIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            viewIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            openBuiltInPreview(
+                    context,
+                    file,
+                    "Payslip — " + (record.getInternName() != null ? record.getInternName() : "Student"),
+                    "Share PDF Payslip"
+            );
 
-            Intent chooser = Intent.createChooser(viewIntent, "Open Payslip");
-            chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            context.startActivity(chooser);
-
-        } catch (ActivityNotFoundException e) {
-            Toast.makeText(context, "Payslip saved to: " + file.getName() + " (No PDF viewer installed)", Toast.LENGTH_LONG).show();
         } catch (IOException e) {
             Toast.makeText(context, "Failed to save payslip: " + e.getMessage(), Toast.LENGTH_LONG).show();
         }
+    }
+
+    private static void openBuiltInPreview(@NonNull Context context,
+                                           @NonNull File file,
+                                           @NonNull String title,
+                                           @NonNull String shareTitle) {
+        Intent previewIntent = new Intent(context, PdfPreviewActivity.class);
+        previewIntent.putExtra(PdfPreviewActivity.EXTRA_PDF_PATH, file.getAbsolutePath());
+        previewIntent.putExtra(PdfPreviewActivity.EXTRA_PDF_TITLE, title);
+        previewIntent.putExtra(PdfPreviewActivity.EXTRA_SHARE_TITLE, shareTitle);
+        if (!(context instanceof android.app.Activity)) {
+            previewIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        }
+        context.startActivity(previewIntent);
     }
 
     public static void generateAndOpenAttendanceReport(@NonNull Context context,
@@ -445,18 +453,13 @@ public final class PdfGenerator {
             document.writeTo(fos);
             document.close();
 
-            Uri uri = FileProvider.getUriForFile(context, context.getPackageName() + ".fileprovider", file);
-            Intent viewIntent = new Intent(Intent.ACTION_VIEW);
-            viewIntent.setDataAndType(uri, "application/pdf");
-            viewIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            viewIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            openBuiltInPreview(
+                    context,
+                    file,
+                    "Attendance Report (" + periodTitle + ")",
+                    "Share Attendance Report PDF"
+            );
 
-            Intent chooser = Intent.createChooser(viewIntent, "Open Attendance Report");
-            chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            context.startActivity(chooser);
-
-        } catch (ActivityNotFoundException e) {
-            Toast.makeText(context, "Report saved to: " + file.getName() + " (No PDF viewer installed)", Toast.LENGTH_LONG).show();
         } catch (IOException e) {
             Toast.makeText(context, "Failed to save attendance report: " + e.getMessage(), Toast.LENGTH_LONG).show();
         }
@@ -569,17 +572,12 @@ public final class PdfGenerator {
             document.writeTo(fos);
             document.close();
 
-            Uri uri = FileProvider.getUriForFile(context, context.getPackageName() + ".fileprovider", file);
-            Intent viewIntent = new Intent(Intent.ACTION_VIEW);
-            viewIntent.setDataAndType(uri, "application/pdf");
-            viewIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            viewIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-
-            Intent chooser = Intent.createChooser(viewIntent, "Open Payroll Report");
-            chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            context.startActivity(chooser);
-        } catch (ActivityNotFoundException e) {
-            Toast.makeText(context, "Report saved to: " + file.getName() + " (No PDF viewer installed)", Toast.LENGTH_LONG).show();
+            openBuiltInPreview(
+                    context,
+                    file,
+                    "Payroll Report (" + periodTitle + ")",
+                    "Share Payroll Report PDF"
+            );
         } catch (IOException e) {
             Toast.makeText(context, "Failed to save payroll report: " + e.getMessage(), Toast.LENGTH_LONG).show();
         }

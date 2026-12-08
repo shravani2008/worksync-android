@@ -96,10 +96,17 @@ public class QRSessionRepository {
      * Creates a new short-lived dynamic QR session with cryptographic token and SHA-256 hash.
      */
     public void createDynamicQRSession(@NonNull QRSessionAction action, String adminUid, int sizePx, @NonNull SessionCallback<QRSessionPayload> callback) {
-        createDirectDynamicQRSession(action, adminUid, sizePx, callback);
+        createDynamicQRSession(action, adminUid, sizePx, WorkType.SAMITI_WORK, WorkType.SAMITI_WORK.getHourlyRate(), "", "Samiti Projects", callback);
     }
 
-    public void createDirectDynamicQRSession(@NonNull QRSessionAction action, String adminUid, int sizePx, @NonNull SessionCallback<QRSessionPayload> callback) {
+    public void createDynamicQRSession(@NonNull QRSessionAction action,
+                                       String adminUid,
+                                       int sizePx,
+                                       WorkType workType,
+                                       double applicableHourlyRate,
+                                       String projectName,
+                                       String customLabel,
+                                       @NonNull SessionCallback<QRSessionPayload> callback) {
         try {
             String rawToken = QRCryptoEngine.generateSecureToken();
             String tokenHash = QRCryptoEngine.sha256(rawToken);
@@ -117,6 +124,16 @@ public class QRSessionRepository {
             sessionData.put("status", "ACTIVE");
             sessionData.put("createdBy", adminUid != null ? adminUid : "ADMIN");
             sessionData.put("scannedUserIds", new ArrayList<String>());
+            if (action == QRSessionAction.ENTRY && workType != null) {
+                double rate = workType.isCustomRate() ? applicableHourlyRate : workType.getHourlyRate();
+                String label = (customLabel != null && !customLabel.trim().isEmpty())
+                        ? customLabel.trim()
+                        : workType.getShortLabel();
+                sessionData.put("workType", workType.name());
+                sessionData.put("workTypeLabel", label);
+                sessionData.put("applicableHourlyRate", rate);
+                sessionData.put("projectName", projectName != null ? projectName.trim() : "");
+            }
 
             firestore.collection(Constants.COLLECTION_QR_SESSIONS)
                     .document(sessionId)
@@ -447,31 +464,35 @@ public class QRSessionRepository {
                                 return;
                             }
 
-                            verifyInternProfileAndRecord(sessionId, actionStr, internId, internName, departmentId, serverNow, callback);
+                            verifyInternProfileAndRecord(session, sessionId, actionStr, internId, internName, departmentId, serverNow, callback);
                         }
 
                         @Override
                         public void onError(String err) {
-                            verifyInternProfileAndRecord(sessionId, actionStr, internId, internName, departmentId, Timestamp.now(), callback);
+                            verifyInternProfileAndRecord(session, sessionId, actionStr, internId, internName, departmentId, Timestamp.now(), callback);
                         }
                     });
                 })
                 .addOnFailureListener(e -> callback.onError("Failed to verify QR session: " + e.getMessage()));
     }
 
-    private void verifyInternProfileAndRecord(@NonNull String sessionId,
+    private void verifyInternProfileAndRecord(@NonNull QRSession session,
+                                              @NonNull String sessionId,
                                               @NonNull String actionStr,
                                               @NonNull String internId,
                                               @NonNull String internName,
                                               @NonNull String departmentId,
                                               @NonNull Timestamp serverNow,
                                               @NonNull SessionCallback<AttendanceRecord> callback) {
-                    // Fetch live intern profile to verify ACTIVE status, exact hourly rate, and department
+                    // Fetch live intern profile to verify ACTIVE status and department
                     firestore.collection(Constants.COLLECTION_INTERNS).document(internId).get()
                             .addOnSuccessListener(internSnap -> {
                                 String resolvedName = internName;
                                 String resolvedDept = departmentId;
                                 double resolvedRate = Constants.DEFAULT_HOURLY_RATE;
+                                WorkType resolvedWorkType = WorkType.SAMITI_WORK;
+                                String resolvedWorkTypeLabel = resolvedWorkType.getShortLabel();
+                                String resolvedProject = "";
 
                                 if (internSnap.exists()) {
                                     String status = internSnap.getString("status");
@@ -490,13 +511,29 @@ public class QRSessionRepository {
                                         resolvedDept = internSnap.getString("departmentId");
                                     }
                                     Double rate = internSnap.getDouble("hourlyRate");
-                                    if (rate != null && rate >= 0) {
+                                    if (rate != null && rate > 0) {
                                         resolvedRate = rate;
                                     }
                                 }
 
+                                // Authoritative rate & category locked by Admin on the Entry QR session
+                                Double qrRate = session.getApplicableHourlyRate();
+                                if (qrRate != null && qrRate > 0) {
+                                    resolvedRate = qrRate;
+                                    resolvedWorkType = WorkType.fromKeyOrRate(session.getWorkType(), qrRate);
+                                    resolvedWorkTypeLabel = (session.getWorkTypeLabel() != null && !session.getWorkTypeLabel().trim().isEmpty())
+                                            ? session.getWorkTypeLabel().trim()
+                                            : resolvedWorkType.getShortLabel();
+                                    resolvedProject = session.getProjectName() != null ? session.getProjectName().trim() : "";
+                                } else {
+                                    resolvedWorkType = WorkType.fromKeyOrRate(null, resolvedRate);
+                                    resolvedWorkTypeLabel = resolvedWorkType.getShortLabel();
+                                }
+
                                 recordValidatedDirectAttendance(
-                                        sessionId, actionStr, internId, resolvedName, resolvedDept, resolvedRate, serverNow, callback);
+                                        sessionId, actionStr, internId, resolvedName, resolvedDept,
+                                        resolvedRate, resolvedWorkType, resolvedWorkTypeLabel, resolvedProject,
+                                        serverNow, callback);
                             })
                             .addOnFailureListener(e -> callback.onError("Failed to verify intern profile: " + e.getMessage()));
     }
@@ -507,6 +544,9 @@ public class QRSessionRepository {
                                                  @NonNull String resolvedName,
                                                  @NonNull String resolvedDept,
                                                  double resolvedRate,
+                                                 @NonNull WorkType resolvedWorkType,
+                                                 @NonNull String resolvedWorkTypeLabel,
+                                                 @NonNull String resolvedProject,
                                                  @NonNull Timestamp serverNow,
                                                  @NonNull SessionCallback<AttendanceRecord> callback) {
         String todayDateStr = DateTimeUtils.formatDateString(serverNow);
@@ -532,9 +572,9 @@ public class QRSessionRepository {
                 attData.put("status", AttendanceStatus.CHECKED_IN.name());
                 attData.put("entryQrSessionId", sessionId);
                 attData.put("applicableHourlyRate", resolvedRate);
-                attData.put("workType", WorkType.fromKeyOrRate(null, resolvedRate).name());
-                attData.put("workTypeLabel", WorkType.fromKeyOrRate(null, resolvedRate).getShortLabel());
-                attData.put("projectName", "");
+                attData.put("workType", resolvedWorkType.name());
+                attData.put("workTypeLabel", resolvedWorkTypeLabel);
+                attData.put("projectName", resolvedProject);
                 attData.put("totalMinutes", 0L);
                 attData.put("isCorrected", false);
                 attData.put("createdAt", FieldValue.serverTimestamp());
@@ -553,8 +593,9 @@ public class QRSessionRepository {
                             r.setDepartmentId(resolvedDept);
                             r.setCheckInTime(serverNow);
                             r.setApplicableHourlyRate(resolvedRate);
-                            r.setWorkType(WorkType.fromKeyOrRate(null, resolvedRate).name());
-                            r.setWorkTypeLabel(WorkType.fromKeyOrRate(null, resolvedRate).getShortLabel());
+                            r.setWorkType(resolvedWorkType.name());
+                            r.setWorkTypeLabel(resolvedWorkTypeLabel);
+                            r.setProjectName(resolvedProject);
                             r.setStatus(AttendanceStatus.CHECKED_IN.name());
                             r.setDate(todayDateStr);
                             callback.onSuccess(r);

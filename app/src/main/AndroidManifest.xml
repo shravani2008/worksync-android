@@ -86,6 +86,11 @@
             android:name=".ui.admin.reports.ReportsActivity"
             android:exported="false" />
 
+        <!-- In-App PDF Document Preview -->
+        <activity
+            android:name=".utils.PdfPreviewActivity"
+            android:exported="false" />
+
         <!-- Holiday Calendar Management -->
         <activity
             android:name=".ui.admin.holidays.HolidayManagementActivity"

@@ -170,10 +170,19 @@
                         android:visibility="gone" />
 
                     <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnPreviewSheet"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:layout_marginTop="16dp"
+                        android:text="View Sheet Preview Before Download"
+                        app:cornerRadius="12dp" />
+
+                    <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnExportCsv"
                         android:layout_width="match_parent"
                         android:layout_height="52dp"
-                        android:layout_marginTop="16dp"
+                        android:layout_marginTop="10dp"
                         android:text="Export Spreadsheet (.xlsx)"
                         app:cornerRadius="12dp" />
 
@@ -183,7 +192,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="52dp"
                         android:layout_marginTop="10dp"
-                        android:text="Generate Formal PDF Report"
+                        android:text="View &amp; Share Formal PDF Report"
                         app:cornerRadius="12dp" />
 
                     <com.google.android.material.button.MaterialButton

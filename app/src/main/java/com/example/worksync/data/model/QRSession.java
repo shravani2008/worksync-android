@@ -21,6 +21,10 @@ public class QRSession implements Serializable {
     private String status; // ACTIVE, EXPIRED, REVOKED
     private String createdBy; // Admin UID
     private List<String> scannedUserIds;
+    private String workType;
+    private String workTypeLabel;
+    private Double applicableHourlyRate;
+    private String projectName;
 
     public QRSession() {
         this.scannedUserIds = new ArrayList<>();
@@ -97,6 +101,38 @@ public class QRSession implements Serializable {
 
     public void setScannedUserIds(List<String> scannedUserIds) {
         this.scannedUserIds = scannedUserIds;
+    }
+
+    public String getWorkType() {
+        return workType;
+    }
+
+    public void setWorkType(String workType) {
+        this.workType = workType;
+    }
+
+    public String getWorkTypeLabel() {
+        return workTypeLabel;
+    }
+
+    public void setWorkTypeLabel(String workTypeLabel) {
+        this.workTypeLabel = workTypeLabel;
+    }
+
+    public Double getApplicableHourlyRate() {
+        return applicableHourlyRate;
+    }
+
+    public void setApplicableHourlyRate(Double applicableHourlyRate) {
+        this.applicableHourlyRate = applicableHourlyRate;
+    }
+
+    public String getProjectName() {
+        return projectName;
+    }
+
+    public void setProjectName(String projectName) {
+        this.projectName = projectName;
     }
 
     public boolean isExpired() {

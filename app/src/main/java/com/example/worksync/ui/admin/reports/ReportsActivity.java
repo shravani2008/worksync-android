@@ -2,10 +2,15 @@ package com.example.worksync.ui.admin.reports;
 
 import android.os.Bundle;
 import android.view.View;
+import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
+import android.widget.ScrollView;
+import android.widget.TableLayout;
+import android.widget.TableRow;
 import android.widget.TextView;
 import android.widget.Toast;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import com.example.worksync.R;
@@ -173,9 +178,10 @@ public class ReportsActivity extends AppCompatActivity {
         binding.cardDeptHoursChart.setVisibility(View.VISIBLE);
     }
 
-    private enum ExportFormat { XLSX, PDF, CSV }
+    private enum ExportFormat { XLSX, PDF, CSV, PREVIEW_SHEET }
 
     private void setupActions() {
+        binding.btnPreviewSheet.setOnClickListener(v -> exportData(ExportFormat.PREVIEW_SHEET));
         binding.btnExportCsv.setOnClickListener(v -> exportData(ExportFormat.XLSX));
         binding.btnGeneratePdf.setOnClickListener(v -> exportData(ExportFormat.PDF));
         binding.btnDownloadRawCsv.setOnClickListener(v -> exportData(ExportFormat.CSV));
@@ -183,6 +189,7 @@ public class ReportsActivity extends AppCompatActivity {
 
     private void setExportLoading(boolean isLoading) {
         binding.progressBarReports.setVisibility(isLoading ? View.VISIBLE : View.GONE);
+        binding.btnPreviewSheet.setEnabled(!isLoading);
         binding.btnExportCsv.setEnabled(!isLoading);
         binding.btnGeneratePdf.setEnabled(!isLoading);
         binding.btnDownloadRawCsv.setEnabled(!isLoading);
@@ -221,7 +228,9 @@ public class ReportsActivity extends AppCompatActivity {
                             return d2.compareTo(d1);
                         });
 
-                        if (format == ExportFormat.PDF) {
+                        if (format == ExportFormat.PREVIEW_SHEET) {
+                            showAttendanceSheetPreviewDialog(records, periodTitle, periodString);
+                        } else if (format == ExportFormat.PDF) {
                             PdfGenerator.generateAndOpenAttendanceReport(this, records, periodTitle);
                         } else if (format == ExportFormat.CSV) {
                             CsvExporter.exportAttendanceToCsv(this, records, "Attendance_" + periodString);
@@ -260,7 +269,9 @@ public class ReportsActivity extends AppCompatActivity {
                             return id1.compareToIgnoreCase(id2);
                         });
 
-                        if (format == ExportFormat.PDF) {
+                        if (format == ExportFormat.PREVIEW_SHEET) {
+                            showPayrollSheetPreviewDialog(records, periodTitle, periodString);
+                        } else if (format == ExportFormat.PDF) {
                             PdfGenerator.generateAndOpenPayrollSummaryReport(this, records, periodTitle);
                         } else if (format == ExportFormat.CSV) {
                             CsvExporter.exportPayrollToCsv(this, records, "Payroll_" + periodString);
@@ -273,5 +284,120 @@ public class ReportsActivity extends AppCompatActivity {
                         Toast.makeText(this, "Query error: " + e.getMessage(), Toast.LENGTH_LONG).show();
                     });
         }
+    }
+
+    private void showAttendanceSheetPreviewDialog(List<AttendanceRecord> records, String periodTitle, String periodString) {
+        String[] headers = {"Date", "Student (ID)", "In", "Out", "Hours", "Work Type", "Rate", "Daily Pay", "Status"};
+        java.util.List<String[]> rows = new java.util.ArrayList<>();
+        for (AttendanceRecord r : records) {
+            double hrs = r.getTotalHours();
+            double rate = r.getApplicableHourlyRate() > 0 ? r.getApplicableHourlyRate() : 0.0;
+            rows.add(new String[]{
+                    r.getDate() != null ? r.getDate() : "-",
+                    (r.getInternName() != null ? r.getInternName() : "Student") + " (" + r.getInternId() + ")",
+                    DateTimeUtils.formatTime(r.getCheckInTime()),
+                    DateTimeUtils.formatTime(r.getCheckOutTime()),
+                    String.format(Locale.ENGLISH, "%.2fh", hrs),
+                    r.getFormattedWorkSummary(),
+                    String.format(Locale.ENGLISH, "₹%.0f/hr", rate),
+                    String.format(Locale.ENGLISH, "₹%.2f", hrs * rate),
+                    r.getStatus() != null ? r.getStatus() : "-"
+            });
+        }
+        showTablePreviewDialog(
+                "Attendance Sheet (" + periodTitle + ")",
+                headers,
+                rows,
+                () -> XlsxExporter.exportAttendanceToXlsx(this, records, "Attendance_" + periodString, periodTitle),
+                () -> CsvExporter.exportAttendanceToCsv(this, records, "Attendance_" + periodString)
+        );
+    }
+
+    private void showPayrollSheetPreviewDialog(List<PayrollRecord> records, String periodTitle, String periodString) {
+        String[] headers = {"Student (ID)", "Department", "Days", "Hours", "Gross (₹)", "Adj (₹)", "Net Payable (₹)", "Status"};
+        java.util.List<String[]> rows = new java.util.ArrayList<>();
+        double totalPayable = 0.0;
+        for (PayrollRecord r : records) {
+            totalPayable += r.getFinalPayableAmount();
+            rows.add(new String[]{
+                    (r.getInternName() != null ? r.getInternName() : "Student") + " (" + r.getInternId() + ")",
+                    r.getDepartmentName() != null ? r.getDepartmentName() : "-",
+                    String.valueOf(r.getTotalAttendanceDays()),
+                    String.format(Locale.ENGLISH, "%.2fh", r.getTotalWorkingHours()),
+                    String.format(Locale.ENGLISH, "₹%.2f", r.getGrossEarnings()),
+                    String.format(Locale.ENGLISH, "%+.2f", r.getAdjustments()),
+                    String.format(Locale.ENGLISH, "₹%.2f", r.getFinalPayableAmount()),
+                    r.getStatus().name().replace("_", " ")
+            });
+        }
+        rows.add(new String[]{
+                "TOTAL (" + records.size() + ")", "", "", "", "", "",
+                String.format(Locale.ENGLISH, "₹%.2f", totalPayable), ""
+        });
+        showTablePreviewDialog(
+                "Payroll Sheet (" + periodTitle + ")",
+                headers,
+                rows,
+                () -> XlsxExporter.exportPayrollToXlsx(this, records, "Payroll_" + periodString, periodTitle),
+                () -> CsvExporter.exportPayrollToCsv(this, records, "Payroll_" + periodString)
+        );
+    }
+
+    private void showTablePreviewDialog(String title,
+                                        String[] headers,
+                                        java.util.List<String[]> rows,
+                                        Runnable onExportXlsx,
+                                        Runnable onExportCsv) {
+        ScrollView vScroll = new ScrollView(this);
+        HorizontalScrollView hScroll = new HorizontalScrollView(this);
+        TableLayout table = new TableLayout(this);
+        table.setPadding(16, 16, 16, 16);
+
+        TableRow headerRow = new TableRow(this);
+        headerRow.setBackgroundColor(ContextCompat.getColor(this, R.color.brand_graphite));
+        for (String h : headers) {
+            TextView tv = new TextView(this);
+            tv.setText(h);
+            tv.setTextColor(ContextCompat.getColor(this, R.color.white));
+            tv.setTypeface(null, android.graphics.Typeface.BOLD);
+            tv.setTextSize(12f);
+            tv.setPadding(18, 14, 18, 14);
+            headerRow.addView(tv);
+        }
+        table.addView(headerRow);
+
+        int rowBgEven = ContextCompat.getColor(this, R.color.surface_card);
+        int rowBgOdd = ContextCompat.getColor(this, R.color.surface_subtle);
+        int inkColor = ContextCompat.getColor(this, R.color.text_primary);
+
+        for (int i = 0; i < rows.size(); i++) {
+            String[] cols = rows.get(i);
+            TableRow tr = new TableRow(this);
+            tr.setBackgroundColor(i % 2 == 0 ? rowBgEven : rowBgOdd);
+            boolean isTotalRow = cols.length > 0 && cols[0] != null && cols[0].startsWith("TOTAL");
+            for (String cell : cols) {
+                TextView tv = new TextView(this);
+                tv.setText(cell != null ? cell : "-");
+                tv.setTextColor(inkColor);
+                tv.setTextSize(12f);
+                if (isTotalRow) {
+                    tv.setTypeface(null, android.graphics.Typeface.BOLD);
+                }
+                tv.setPadding(18, 12, 18, 12);
+                tr.addView(tv);
+            }
+            table.addView(tr);
+        }
+
+        hScroll.addView(table);
+        vScroll.addView(hScroll);
+
+        new AlertDialog.Builder(this)
+                .setTitle(title)
+                .setView(vScroll)
+                .setPositiveButton("Export .xlsx", (d, w) -> onExportXlsx.run())
+                .setNeutralButton("Export .csv", (d, w) -> onExportCsv.run())
+                .setNegativeButton("Close", null)
+                .show();
     }
 }
